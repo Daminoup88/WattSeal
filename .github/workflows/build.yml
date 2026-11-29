@@ -269,6 +269,28 @@ jobs:
           iconutil -c iconset "$app/Contents/Resources/AppIcon.icns" -o "$iconset"
           test -n "$(find "$iconset" -name '*.png' -print -quit)"
 
+          # Sign the executable first
+          codesign --force \
+            --sign - \
+            --timestamp=none \
+            "$app/Contents/MacOS/WattSeal"
+
+          # Sign the complete application bundle
+          codesign --force \
+            --sign - \
+            --timestamp=none \
+            "$app"
+
+          # Verify the completed bundle
+          codesign --verify \
+            --deep \
+            --strict \
+            --verbose=2 \
+            "$app"
+
+          # Inspect the signature
+          codesign -dv --verbose=4 "$app"
+
           dmg_root="$RUNNER_TEMP/wattseal-dmg-root"
           mountpoint="$RUNNER_TEMP/wattseal-dmg-mount"
           mkdir -p "$dmg_root" "$mountpoint"
@@ -289,6 +311,15 @@ jobs:
           hdiutil attach "$image" -nobrowse -readonly -mountpoint "$mountpoint"
           mounted=1
           test -d "$mountpoint/WattSeal.app"
+          # Verify the application inside the actual DMG
+          codesign --verify \
+            --deep \
+            --strict \
+            --verbose=2 \
+            "$mountpoint/WattSeal.app"
+
+          # Confirm the executable is present
+          test -x "$mountpoint/WattSeal.app/Contents/MacOS/WattSeal"
           test -L "$mountpoint/Applications"
           test "$(readlink "$mountpoint/Applications")" = /Applications
           hdiutil detach "$mountpoint"
