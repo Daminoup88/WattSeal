@@ -179,9 +179,9 @@ impl AppLanguage {
             AppLanguage::French,
             AppLanguage::Chinese,
             AppLanguage::PortugueseBrazil,
+            AppLanguage::Russian,
             AppLanguage::German,
             AppLanguage::Romanian,
-            AppLanguage::Russian,
         ]
     }
 
