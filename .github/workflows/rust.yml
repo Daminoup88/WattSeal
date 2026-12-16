@@ -64,7 +64,7 @@ jobs:
         with:
           merge-multiple: true
 
-      - name: Prepare beta assets
+      - name: Verify beta assets
         shell: bash
         run: |
           set -euo pipefail
@@ -74,11 +74,8 @@ jobs:
             echo "No beta build artifacts were downloaded" >&2
             exit 1
           fi
-          for file in "${files[@]}"; do
-            mv -- "$file" "beta-${file/-beta/}"
-          done
-          echo "Prepared beta assets:"
-          ls -lh beta-WattSeal-*
+          echo "Verified beta assets:"
+          ls -lh "${files[@]}"
 
       - name: Publish or update beta release
         uses: softprops/action-gh-release@v3
@@ -95,7 +92,7 @@ jobs:
           make_latest: false
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: beta-WattSeal-*
+          files: WattSeal-*-beta*
 
       - name: Move beta tag to current commit
         env:
