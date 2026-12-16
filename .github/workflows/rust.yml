@@ -45,3 +45,79 @@ jobs:
     with:
       version-suffix: "-beta"
       upload-artifacts: true
+
+  beta-release:
+    name: Publish Beta Pre-release
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    concurrency:
+      group: wattseal-beta-release
+      cancel-in-progress: false
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+
+      - name: Prepare beta assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(WattSeal-*-beta*)
+          if (( ${#files[@]} == 0 )); then
+            echo "No beta build artifacts were downloaded" >&2
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            mv -- "$file" "beta-${file/-beta/}"
+          done
+          echo "Prepared beta assets:"
+          ls -lh beta-WattSeal-*
+
+      - name: Publish or update beta release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: beta
+          name: Beta
+          body: |
+            Automated beta build from the latest successful push to `main`.
+
+            Commit: ${{ github.sha }}
+
+            These builds are pre-release versions and may contain bugs.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: beta-WattSeal-*
+
+      - name: Move beta tag to current commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ref="repos/${GITHUB_REPOSITORY}/git/ref/tags/beta"
+
+          if gh api "$ref" >/dev/null 2>&1; then
+            gh api \
+              --method PATCH \
+              "repos/${GITHUB_REPOSITORY}/git/refs/tags/beta" \
+              -f sha="$GITHUB_SHA" \
+              -F force=true
+          else
+            gh api \
+              --method POST \
+              "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/tags/beta" \
+              -f sha="$GITHUB_SHA"
+          fi
+
+          echo "Beta tag now points to $GITHUB_SHA"
