@@ -111,10 +111,10 @@ pub fn measure_sensors(
     let mut data: Vec<SensorData> = Vec::new();
 
     let mut integrated_gpu_energy: Option<EnergyUj> = None;
-    let mut dram_energy: Option<EnergyUj> = None;
+    let mut dram_energies: Vec<(usize, EnergyUj)> = Vec::new();
     let mut has_pp1_source = false;
     let mut integrated_gpu_indice: Option<usize> = None;
-    let mut ram_indice: Option<usize> = None;
+    let mut ram_index: Option<usize> = None;
     let mut gpu_indices: Vec<(usize, String)> = Vec::new();
     for sensor in sensors {
         let sensor_data = sensor.read_full_data();
@@ -135,7 +135,7 @@ pub fn measure_sensors(
                     }
                     if let Some(dram) = cpu.dram_energy.take() {
                         if dram > 0.0 {
-                            dram_energy = Some(dram);
+                            dram_energies.push((data.len(), dram));
                         }
                     }
                 }
@@ -149,7 +149,7 @@ pub fn measure_sensors(
                 }
 
                 if let SensorData::Ram(_) = d {
-                    ram_indice = Some(data.len());
+                    ram_index = Some(data.len());
                 }
 
                 data.push(d);
@@ -161,14 +161,7 @@ pub fn measure_sensors(
         }
     }
 
-    // Add DRAM energy (from CPU MSR) to the RAM sensor reading.
-    if let Some(dram) = dram_energy {
-        if let Some(idx) = ram_indice {
-            if let Some(SensorData::Ram(ram)) = data.get_mut(idx) {
-                ram.total_energy.replace(dram);
-            }
-        }
-    }
+    apply_dram_energy(&mut data, ram_index, &dram_energies);
 
     // --- Integrated-GPU energy resolution ---
     // Priority 1: Real PP1 reading from MSR.
@@ -237,6 +230,35 @@ pub fn measure_sensors(
     }
 
     return data;
+}
+
+fn apply_dram_energy(data: &mut [SensorData], ram_index: Option<usize>, dram_energies: &[(usize, EnergyUj)]) {
+    if dram_energies.is_empty() {
+        return;
+    }
+
+    let Some(ram_index) = ram_index else {
+        return;
+    };
+    let Some(SensorData::Ram(ram)) = data.get_mut(ram_index) else {
+        return;
+    };
+
+    let dram_total = dram_energies
+        .iter()
+        .fold(EnergyUj::from_u64(0), |mut total, (_, energy)| {
+            total += *energy;
+            total
+        });
+    ram.total_energy.replace(dram_total);
+
+    for (cpu_indice, dram) in dram_energies {
+        if let Some(SensorData::CPU(cpu)) = data.get_mut(*cpu_indice) {
+            if let Some(total) = cpu.total_energy.as_mut() {
+                *total -= *dram;
+            }
+        }
+    }
 }
 
 pub fn compute_sensors(sensors_data: &Vec<SensorData>, process_limit: usize) -> Vec<ComputedSensorData> {
@@ -440,9 +462,12 @@ pub fn gather_hardware_info(sensors: &[SensorType]) -> HardwareInfo {
 
 #[cfg(test)]
 mod tests {
-    use common::ComputedSensorData;
+    use common::{
+        ComputedSensorData,
+        types::{CPUData, EnergyUj, RamData, SensorData},
+    };
 
-    use super::compute_sensors;
+    use super::{apply_dram_energy, compute_sensors};
 
     #[test]
     fn process_limit_zero_omits_process_metric() {
@@ -452,5 +477,33 @@ mod tests {
             data.iter()
                 .all(|sensor| !matches!(sensor, ComputedSensorData::Process(_)))
         );
+    }
+
+    #[test]
+    fn dram_energy_is_moved_from_cpu_package_total_to_ram() {
+        let mut data = vec![
+            SensorData::CPU(CPUData {
+                total_energy: Some(EnergyUj::from_u64(100)),
+                pp0_energy: None,
+                pp1_energy: None,
+                dram_energy: None,
+                usage_percent: None,
+            }),
+            SensorData::Ram(RamData {
+                total_energy: None,
+                usage_percent: None,
+            }),
+        ];
+
+        apply_dram_energy(&mut data, Some(1), &[(0, EnergyUj::from_u64(20))]);
+
+        let SensorData::CPU(cpu) = &data[0] else {
+            panic!("expected CPU data");
+        };
+        let SensorData::Ram(ram) = &data[1] else {
+            panic!("expected RAM data");
+        };
+        assert_eq!(cpu.total_energy, Some(EnergyUj::from_u64(80)));
+        assert_eq!(ram.total_energy, Some(EnergyUj::from_u64(20)));
     }
 }
