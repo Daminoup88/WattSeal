@@ -1,0 +1,279 @@
+lang: fr
+number_locale: fr-FR
+og_locale: fr_FR
+date_format: "%-d"
+months: [janvier, février, mars, avril, mai, juin, juillet, août, septembre, octobre, novembre, décembre]
+meta:
+  title: "WattSeal : suivi de la consommation électrique du PC"
+  description: "Suivez la consommation électrique de votre PC en temps réel, consultez les relevés des composants disponibles et estimez l’énergie, le coût et les émissions selon vos réglages."
+navigation:
+  home_url: /fr/
+  home_label: Accueil
+  blog_url: /fr/blog/
+  blog_label: Blog
+  home_aria: Accueil WattSeal
+  main_aria: Navigation principale
+  language_switch: EN
+  language_switch_url: /
+  language_switch_lang: en
+  language_switch_aria: Voir cette page en anglais
+  theme_light: Clair
+  theme_dark: Sombre
+  switch_to_light: Passer au thème clair
+  switch_to_dark: Passer au thème sombre
+  language_menu_aria: Choisir la langue
+  github_aria: GitHub
+  download: Télécharger
+  download_aria: Télécharger WattSeal
+share:
+  title: WattSeal
+  text: "Suivez la consommation électrique de votre PC en temps réel avec WattSeal, logiciel libre et gratuit."
+  copied: Lien copié !
+  copy_button: Copié !
+  send_to_pc: Envoyer vers mon PC
+  send_to_pc_aria: Envoyer vers mon PC
+  share_hint: "Ouvre le menu de partage ou copie le lien dans le presse-papiers."
+download:
+  section_title: Télécharger WattSeal
+  section_description: Choisissez la version adaptée à votre ordinateur pour suivre sa consommation électrique.
+  choose: Voir les téléchargements
+  windows: Télécharger pour Windows (.exe)
+  windows_hero: Télécharger pour Windows
+  macos: Télécharger pour macOS (Apple Silicon)
+  macos_hero: Télécharger pour macOS (Apple Silicon)
+  linux: Télécharger pour Linux (.AppImage)
+  linux_hero: Télécharger pour Linux (.AppImage)
+  mobile_title: WattSeal est une application pour ordinateur
+  mobile_description: "WattSeal suit la consommation électrique de votre PC en temps réel. Il faut un ordinateur Windows, macOS ou Linux pour l’utiliser."
+  promise: "Gratuit et libre. L’historique de suivi est stocké localement ; les intégrations facultatives peuvent publier les relevés que vous sélectionnez vers les services configurés."
+footer:
+  home_aria: Accueil WattSeal
+  links:
+    - label: Blog
+      href: /fr/blog/
+    - label: GitHub
+      href: https://github.com/Daminoup88/WattSeal
+      external: true
+    - label: Versions
+      href: https://github.com/Daminoup88/WattSeal/releases
+      external: true
+    - label: Signaler un problème
+      href: https://github.com/Daminoup88/WattSeal/issues
+      external: true
+    - label: Licence (GPLv3)
+      href: https://github.com/Daminoup88/WattSeal/blob/main/LICENSE
+      external: true
+  description: "WattSeal est un outil libre de suivi de la consommation électrique des PC sous Windows, macOS et Linux. Il affiche les relevés matériels disponibles et estime la consommation par application pour aider à comprendre le coût de l’électricité et les émissions associées."
+home:
+  hero:
+    title_before: "Suivez la "
+    title_emphasis: consommation électrique
+    title_after: " de votre PC en temps réel."
+    description: "Voyez quelles applications consomment le plus, consultez les relevés disponibles pour les composants et estimez ce que l’électricité peut vous coûter."
+    github_label: Mettre une étoile sur GitHub
+    proof:
+      - Logiciel libre
+      - AMD, Intel et NVIDIA
+      - Par application
+      - Windows, macOS et Linux
+      - Fonctionne en arrière-plan
+    dashboard_alt: "Tableau de bord WattSeal présentant la consommation électrique en temps réel par application et par composant"
+  platforms:
+    aria: Compatibilité de WattSeal
+    items:
+      - Windows
+      - macOS
+      - Linux
+      - AMD
+      - Intel
+      - NVIDIA
+      - Historique stocké localement
+  process:
+    section_title: Suivez la consommation électrique du PC par application
+    paragraphs:
+      - "La consommation électrique d’un PC correspond à la puissance qu’il tire du secteur, mesurée en watts. Comme elle varie selon l’activité, un moniteur en temps réel apporte plus d’informations qu’une valeur au repos ou qu’une puissance maximale."
+      - "WattSeal estime la consommation par application à partir des relevés énergétiques du matériel et de l’activité des processus. Les valeurs par application sont des estimations réparties, pas des mesures directes pour chaque application. Comparez un jeu, un appel vidéo, un navigateur ou un processus en arrière-plan pour repérer ce qui peut peser sur la consommation."
+    benchmark_prefix: "Pour voir un test concret, consultez notre "
+    benchmark_link: comparaison de la consommation d’applications d’appel vidéo
+    benchmark_suffix: "."
+    benchmark_url: /fr/blog/power-benchmarks/video-call-power-comparison/
+    preview_aria: "Aperçu de la liste des processus WattSeal avec des données d’exemple"
+    heading: Processus
+    example: EXEMPLE
+    example_aria: Données d’exemple
+    metadata_aria: Informations de l’aperçu des processus
+    period: 24 dernières heures
+    top: Top 10
+    columns:
+      - Application
+      - Énergie
+      - CPU
+      - GPU
+      - RAM
+      - Lecture disque
+      - Écriture disque
+    rows:
+      - name: League of Legends
+        icon: /icons/league_of_legends.svg
+        values: ["2,4 kWh", "48,4 %", "91,6 %", "42,6 %", "0,3 Mo/s", "1,4 Mo/s"]
+      - name: OBS Studio
+        icon: /icons/obs_studio.svg
+        values: ["0,9 kWh", "19,8 %", "15,2 %", "10,8 %", "0,9 Mo/s", "4,8 Mo/s"]
+      - name: Discord
+        icon: /icons/discord.svg
+        values: ["0,4 kWh", "8,6 %", "3,2 %", "6,4 %", "0,2 Mo/s", "0,1 Mo/s"]
+      - name: Brave Browser
+        icon: /icons/brave_browser.svg
+        values: ["0,2 kWh", "8,6 %", "1,1 %", "12,4 %", "1,1 Mo/s", "0,4 Mo/s"]
+      - name: Blender
+        icon: /icons/blender.svg
+        values: ["0,1 kWh", "3,4 %", "0,4 %", "6,8 %", "0,1 Mo/s", "0,3 Mo/s"]
+      - name: Visual Studio Code
+        icon: /icons/vscode.svg
+        values: ["91 Wh", "2,8 %", "0,1 %", "5,6 %", "0,2 Mo/s", "0,7 Mo/s"]
+      - name: Steam
+        icon: /icons/steam.svg
+        values: ["62 Wh", "1,4 %", "0,2 %", "3,2 %", "0,4 Mo/s", "0,2 Mo/s"]
+      - name: VirtualBox
+        icon: /icons/virtualbox.svg
+        values: ["48 Wh", "4,2 %", "0,0 %", "14,4 %", "0,7 Mo/s", "1,6 Mo/s"]
+      - name: Spotify
+        icon: /icons/spotify.svg
+        values: ["31 Wh", "0,8 %", "0,1 %", "2,1 %", "0,1 Mo/s", "0,0 Mo/s"]
+      - name: Explorateur de fichiers
+        icon: /icons/windows_file_explorer.svg
+        values: ["24 Wh", "0,6 %", "0,2 %", "0,8 %", "0,0 Mo/s", "0,0 Mo/s"]
+  history:
+    section_title: Comprenez la consommation électrique par composant et dans le temps
+    paragraphs:
+      - "Les graphiques séparés du CPU et du GPU aident à voir ce qui change au lancement d’un jeu, pendant un appel vidéo ou lors de la compilation d’un projet. Comparez la dernière minute pour observer la réaction de chaque composant."
+      - "La puissance se mesure en watts ; l’énergie correspond à l’électricité consommée au fil du temps. WattSeal utilise les relevés matériels disponibles et estime certaines valeurs à partir de l’activité. Les capteurs disponibles varient selon les PC."
+      - "Ces graphiques aident à repérer des tendances, au-delà d’une seule mesure : un pic bref du GPU peut vite retomber, tandis qu’une activité soutenue du CPU s’accumule pendant une tâche longue."
+    preview_aria: Historique illustratif de la puissance du CPU et du GPU dans WattSeal
+    example: EXEMPLE
+    example_aria: Données d’exemple
+    last_minute: Dernière minute
+    power: Puissance
+    cpu_title: "Puissance illustrative du CPU sur la dernière minute, actuellement à 178 watts"
+    gpu_title: "Puissance illustrative du GPU sur la dernière minute, actuellement à 520 watts"
+    power_label: "Puissance :"
+    usage_label: "Utilisation :"
+    cpu_power: 178 W
+    cpu_usage: 76,4 %
+    gpu_power: 520 W
+    gpu_usage: 91,2 %
+    cpu_watts_axis: ["0 W", "100 W", "200 W", "300 W"]
+    gpu_watts_axis: ["0 W", "200 W", "400 W", "600 W"]
+    time_axis: ["60 s", "50 s", "40 s", "30 s", "20 s", "10 s"]
+  calculator:
+    section_title: Calculateur de consommation électrique du PC
+    section_description: "Choisissez vos heures d’utilisation par jour et le nombre de jours. Le calcul part d’une puissance moyenne de 200 W : un ordre de grandeur, pas une mesure de votre PC ni une prévision de facture. Votre compteur n’a pas été interrogé, lui."
+    title: Estimation sur un mois
+    initial_energy: "15,0"
+    initial_cost: "3 € à 4 €"
+    initial_carbon: "600 g à 5 kg"
+    hours_label: Heures par jour
+    hour_one: heure
+    hour_other: heures
+    days_label: Jours par mois
+    day_one: jour
+    day_other: jours
+    energy_label: Énergie consommée
+    cost_label: Coût estimé
+    carbon_label: Émissions estimées
+    energy_unit: kWh / mois
+    per_month: / mois
+    range_separator: " à "
+    carbon_month: CO₂ / mois
+    sources_label: "Sources :"
+    eurostat: Eurostat
+    carbon_data: Our World in Data / Ember
+  compatibility:
+    title: Simple à utiliser. Compatible avec plusieurs plateformes.
+    description: "Téléchargez WattSeal pour Windows, macOS ou Linux, avec prise en charge du matériel AMD, Intel et NVIDIA. L’application est disponible en anglais, français, allemand, portugais brésilien, chinois simplifié et roumain."
+  faq_title: Questions fréquentes
+  faq:
+    - question: Comment WattSeal estime-t-il la consommation par application ?
+      answer: "WattSeal combine les relevés énergétiques du matériel et l’activité CPU/GPU des processus pour estimer la part de chaque application. Cela reste une estimation : l’alimentation ne mesure pas séparément la consommation de chaque application."
+    - question: WattSeal suit-il la consommation électrique du PC en temps réel ?
+      answer: "Oui. WattSeal affiche la puissance instantanée en watts et conserve un historique pour observer l’évolution de la consommation selon l’activité."
+    - question: WattSeal peut-il afficher la consommation par composant ?
+      answer: "Oui. Il affiche la consommation du CPU et du GPU ainsi que l’activité d’autres composants. Les valeurs sans capteur énergétique matériel peuvent être estimées."
+    - question: Quelle quantité d’électricité un PC consomme-t-il ?
+      answer: "Cela dépend des composants, de l’activité et de la durée d’utilisation. WattSeal aide à suivre la consommation de votre ordinateur au fil du temps."
+    - question: Comment WattSeal estime-t-il le coût d’électricité du PC ?
+      answer: "WattSeal convertit l’énergie cumulée en kilowattheures et applique le prix de l’électricité choisi. Votre facture réelle dépend de votre tarif et du temps d’utilisation de l’ordinateur."
+    - question: WattSeal peut-il estimer l’empreinte carbone de mon PC ?
+      answer: "WattSeal estime les émissions à partir de l’électricité consommée et de l’intensité carbone sélectionnée pour le réseau. Vous pouvez choisir ou personnaliser cette intensité selon votre région."
+    - question: Quels systèmes et composants WattSeal prend-il en charge ?
+      answer: "WattSeal fonctionne sous Windows, macOS et Linux et prend en charge les composants AMD, Intel et NVIDIA. Les capteurs disponibles varient selon l’appareil."
+    - question: WattSeal peut-il aider à réduire la consommation énergétique du PC ?
+      answer: "Il aide à repérer les applications et les tâches qui utilisent davantage d’énergie. Vous pouvez ensuite choisir de fermer une application ou de modifier votre usage."
+    - question: Puis-je consulter l’historique, et mes données restent-elles privées ?
+      answer: "L’historique de suivi est stocké sur votre appareil. Si vous activez une intégration comme MQTT, WattSeal peut publier les données vers le service que vous avez configuré."
+    - question: WattSeal est-il gratuit et libre ?
+      answer: "Oui. WattSeal est gratuit et libre. L’historique est stocké localement ; les intégrations facultatives peuvent publier les relevés sélectionnés vers les services que vous configurez."
+    - question: WattSeal ralentira-t-il mon ordinateur ?
+      answer: "WattSeal est écrit en Rust et conçu pour limiter l’utilisation des ressources. Son impact peut varier selon votre ordinateur et votre activité."
+    - question: Quelles langues sont disponibles dans WattSeal ?
+      answer: "L’interface de l’application est disponible en anglais, français, allemand, portugais brésilien, chinois simplifié et roumain."
+pages:
+  blog:
+    title: "Consommation électrique du PC : le blog WattSeal"
+    description: "Des comparatifs de consommation électrique du PC, avec leurs conditions de test, les relevés matériels disponibles et des estimations par application."
+  benchmarks:
+    title: "Comparatifs de consommation électrique du PC : WattSeal"
+    description: "Des tests de consommation électrique du PC qui distinguent les relevés matériels des estimations attribuées aux applications."
+  guides:
+    title: "Guides pour suivre la consommation électrique du PC : WattSeal"
+    description: "Des conseils pratiques pour comprendre la consommation électrique de votre ordinateur."
+  video-call-benchmark:
+    title: "Appels vidéo : quelle application consomme le plus ? Test sur une heure"
+    description: "Un test d’une heure sous Windows qui compare les estimations attribuées à Teams, Google Meet, Discord, Slack et Zoom."
+article_faq:
+  - question: Changer d’application d’appel vidéo peut-il prolonger l’autonomie ?
+    answer: "Dans ce test, 19,23 W séparent les deux estimations attribuées les plus éloignées. Cela ne permet pas de prédire l’autonomie d’un autre ordinateur."
+  - question: Discord installé et Discord dans Firefox ont-ils consommé différemment ?
+    answer: "Les deux affichent la même estimation attribuée, 32,64 W. Cela ne signifie pas qu’ils consommeront pareil dans d’autres conditions."
+  - question: Le test couvre-t-il le partage d’écran ou les appels audio seuls ?
+    answer: "Non. Il porte sur des appels vidéo individuels, caméra et micro allumés. Il ne permet donc pas de chiffrer le partage d’écran ni les appels audio seuls."
+blog:
+  author_prefix: "par"
+  index:
+    badge: Le blog
+    heading: WattSeal, côté pratique
+    description: "Des comparatifs de consommation électrique du PC, avec le protocole, les relevés disponibles et les limites de chaque test."
+    featured:
+      href: /fr/blog/power-benchmarks/
+      title: Des tests, chiffres à l’appui
+      description: "Découvrez ce que les relevés matériels et les estimations par application permettent de comprendre. Les conditions et les limites sont indiquées, parce que les chiffres sans contexte ne racontent pas grand-chose."
+      link_label: Voir les comparatifs
+    latest_heading: Dernier comparatif
+    view_all_href: /fr/blog/power-benchmarks/
+    view_all_label: Tous les tests
+    items:
+      - date: 2026-03-19
+        date_label: 19 mars 2026
+        href: /fr/blog/power-benchmarks/video-call-power-comparison/
+        title: "Appels vidéo : quelle application consomme le plus ?"
+        description: "Un test d’une heure sur le même ordinateur, avec une estimation attribuée pour Teams, Meet, Discord, Slack et Zoom."
+        link_label: Lire le test
+  benchmarks:
+    badge: Comparatifs
+    heading: "Consommation électrique du PC : nos tests"
+    description: "Chaque test précise le matériel et les conditions. Les relevés disponibles sont distingués des estimations attribuées aux applications."
+    items:
+      - date: 2026-03-19
+        date_label: 19 mars 2026
+        href: /fr/blog/power-benchmarks/video-call-power-comparison/
+        title: "Appels vidéo : quelle application consomme le plus ?"
+        description: "Une comparaison d’une heure sur le même PC entre Teams, Meet, Discord, Slack et Zoom."
+        link_label: Lire le test
+  guides:
+    badge: Guides
+    heading: Mieux comprendre la consommation de son PC
+    description: "Des guides pratiques arriveront ici lorsqu’ils auront été rédigés et relus. Pas de traduction automatique publiée à la va-vite."
+    empty_title: Aucun guide pour le moment
+    empty_description: "En attendant, découvrez notre test des applications d’appel vidéo et ses conditions. Les chiffres par application sont des estimations, pas une mesure directe."
+    link_href: /fr/blog/power-benchmarks/
+    link_label: Voir les comparatifs

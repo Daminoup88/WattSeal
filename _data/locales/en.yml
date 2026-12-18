@@ -1,0 +1,279 @@
+lang: en
+number_locale: en-US
+og_locale: en_US
+date_format: "%B %d, %Y"
+months: []
+meta:
+  title: "WattSeal – PC power consumption monitor"
+  description: "Monitor PC power in real time, see estimated power use by application and component readings where available, and explore electricity cost and carbon estimates based on your settings."
+navigation:
+  home_url: /
+  home_label: Home
+  blog_url: /blog/
+  blog_label: Blog
+  home_aria: WattSeal Home
+  main_aria: Main Navigation
+  language_switch: FR
+  language_switch_url: /fr/
+  language_switch_lang: fr
+  language_switch_aria: View this page in French
+  theme_light: Light
+  theme_dark: Dark
+  switch_to_light: Switch to light mode
+  switch_to_dark: Switch to dark mode
+  language_menu_aria: Select language
+  github_aria: GitHub
+  download: Download
+  download_aria: Download WattSeal
+share:
+  title: WattSeal
+  text: "Monitor your PC’s real-time power consumption — free and open source."
+  copied: Link copied!
+  copy_button: Copied!
+  send_to_pc: Send to my PC
+  send_to_pc_aria: Send to my PC
+  share_hint: "Opens your share sheet, or copies the link to your clipboard."
+download:
+  section_title: Download WattSeal
+  section_description: Choose the version for your computer and start monitoring PC power use.
+  choose: Choose a download
+  windows: Download for Windows (.exe)
+  windows_hero: Download for Windows
+  macos: Download for macOS (Apple Silicon)
+  macos_hero: Download for macOS (Apple Silicon)
+  linux: Download for Linux (.AppImage)
+  linux_hero: Download for Linux (.AppImage)
+  mobile_title: WattSeal is a desktop app
+  mobile_description: "It monitors your PC’s power consumption in real time. You’ll need a Windows, macOS, or Linux computer to run it."
+  promise: "Free and open source. Monitoring history is stored locally; optional integrations can publish selected readings to services you configure."
+footer:
+  home_aria: WattSeal home
+  links:
+    - label: Blog
+      href: /blog/
+    - label: GitHub
+      href: https://github.com/Daminoup88/WattSeal
+      external: true
+    - label: Releases
+      href: https://github.com/Daminoup88/WattSeal/releases
+      external: true
+    - label: Report an issue
+      href: https://github.com/Daminoup88/WattSeal/issues
+      external: true
+    - label: License (GPLv3)
+      href: https://github.com/Daminoup88/WattSeal/blob/main/LICENSE
+      external: true
+  description: "WattSeal is an open-source PC power consumption monitor for Windows, macOS and Linux. It shows hardware readings where available and estimates power use by application, helping you understand electricity cost and carbon impact."
+home:
+  hero:
+    title_before: "Your PC's "
+    title_emphasis: power consumption
+    title_after: ", monitored in real-time."
+    description: "See estimated power use by application, check component readings where available, and explore what your PC’s electricity use could cost."
+    github_label: Star on GitHub
+    proof:
+      - Open source
+      - AMD, Intel & NVIDIA
+      - App by app
+      - Windows, macOS & Linux
+      - Runs in the background
+    dashboard_alt: "WattSeal app dashboard showing real-time power consumption by application and component"
+  platforms:
+    aria: WattSeal compatibility
+    items:
+      - Windows
+      - macOS
+      - Linux
+      - AMD
+      - Intel
+      - NVIDIA
+      - Local monitoring history
+  process:
+    section_title: See PC power consumption by application
+    paragraphs:
+      - "PC power consumption is how much electrical power a computer draws, measured in watts. Because that draw changes with each workload, a real-time PC power consumption monitor can show more than an idle or maximum rating."
+      - "WattSeal estimates energy consumption by application using hardware energy readings and process activity. App values are attributed estimates, not direct measurements for each app. Compare a game, video call, browser tab or background process to see what may be driving computer power usage."
+    benchmark_prefix: "For a concrete test, read our "
+    benchmark_link: video-call application power comparison
+    benchmark_suffix: .
+    benchmark_url: /blog/power-benchmarks/video-call-power-comparison/
+    preview_aria: "WattSeal Processes preview with illustrative sample data"
+    heading: Processes
+    example: EXAMPLE
+    example_aria: Example data
+    metadata_aria: Example process-list details
+    period: Last 24 Hours
+    top: Top 10
+    columns:
+      - Application
+      - Energy
+      - CPU
+      - GPU
+      - RAM
+      - Disk read
+      - Disk write
+    rows:
+      - name: League of Legends
+        icon: /icons/league_of_legends.svg
+        values: ["2.4 kWh", "48.4%", "91.6%", "42.6%", "0.3 MB/s", "1.4 MB/s"]
+      - name: OBS Studio
+        icon: /icons/obs_studio.svg
+        values: ["0.9 kWh", "19.8%", "15.2%", "10.8%", "0.9 MB/s", "4.8 MB/s"]
+      - name: Discord
+        icon: /icons/discord.svg
+        values: ["0.4 kWh", "8.6%", "3.2%", "6.4%", "0.2 MB/s", "0.1 MB/s"]
+      - name: Brave Browser
+        icon: /icons/brave_browser.svg
+        values: ["0.2 kWh", "8.6%", "1.1%", "12.4%", "1.1 MB/s", "0.4 MB/s"]
+      - name: Blender
+        icon: /icons/blender.svg
+        values: ["0.1 kWh", "3.4%", "0.4%", "6.8%", "0.1 MB/s", "0.3 MB/s"]
+      - name: Visual Studio Code
+        icon: /icons/vscode.svg
+        values: ["91 Wh", "2.8%", "0.1%", "5.6%", "0.2 MB/s", "0.7 MB/s"]
+      - name: Steam
+        icon: /icons/steam.svg
+        values: ["62 Wh", "1.4%", "0.2%", "3.2%", "0.4 MB/s", "0.2 MB/s"]
+      - name: VirtualBox
+        icon: /icons/virtualbox.svg
+        values: ["48 Wh", "4.2%", "0.0%", "14.4%", "0.7 MB/s", "1.6 MB/s"]
+      - name: Spotify
+        icon: /icons/spotify.svg
+        values: ["31 Wh", "0.8%", "0.1%", "2.1%", "0.1 MB/s", "0.0 MB/s"]
+      - name: File Explorer
+        icon: /icons/windows_file_explorer.svg
+        values: ["24 Wh", "0.6%", "0.2%", "0.8%", "0.0 MB/s", "0.0 MB/s"]
+  history:
+    section_title: Understand PC energy consumption by component and over time
+    paragraphs:
+      - "Separate CPU and GPU history charts make it easy to spot what changes when you start a game, join a video call, or build a project. Compare the lines over the last minute to see how quickly each component responds."
+      - "Power is measured in watts; energy adds up how much electricity your computer uses over time. WattSeal uses hardware readings when available and estimates some values from activity, so sensor availability can vary by PC."
+      - "These charts help you understand patterns, not just a single reading: a short GPU spike may fade quickly, while steady CPU use can add up over a longer task."
+    preview_aria: Illustrative WattSeal CPU and GPU power history
+    example: EXAMPLE
+    example_aria: Example data
+    last_minute: Last Minute
+    power: Power
+    cpu_title: "Illustrative CPU power over the last minute, currently 178 watts"
+    gpu_title: "Illustrative GPU power over the last minute, currently 520 watts"
+    power_label: "Power:"
+    usage_label: "Usage:"
+    cpu_power: 178 W
+    cpu_usage: 76.4%
+    gpu_power: 520 W
+    gpu_usage: 91.2%
+    cpu_watts_axis: ["0 W", "100 W", "200 W", "300 W"]
+    gpu_watts_axis: ["0 W", "200 W", "400 W", "600 W"]
+    time_axis: ["60s", "50s", "40s", "30s", "20s", "10s"]
+  calculator:
+    section_title: PC power calculator
+    section_description: "Estimate monthly energy use, electricity cost and emissions by setting your hours and days of use. This example assumes a steady average draw of 200 W; it does not measure your computer or predict your actual bill."
+    title: Estimate your PC’s monthly electricity use
+    initial_energy: "15.0"
+    initial_cost: "€3 to €4"
+    initial_carbon: "600 g to 5 kg"
+    hours_label: Hours per day
+    hour_one: hour
+    hour_other: hours
+    days_label: Days per month
+    day_one: day
+    day_other: days
+    energy_label: Energy used
+    cost_label: Estimated cost
+    carbon_label: Estimated emissions
+    energy_unit: kWh / month
+    per_month: / month
+    range_separator: " to "
+    carbon_month: CO₂ / month
+    sources_label: "Sources:"
+    eurostat: Eurostat
+    carbon_data: Our World in Data / Ember
+  compatibility:
+    title: Easy to use. Works across platforms.
+    description: "Download WattSeal for Windows, macOS or Linux, with AMD, Intel and NVIDIA hardware support. The app is available in English, French, German, Brazilian Portuguese, Simplified Chinese and Romanian."
+  faq_title: Frequently Asked Questions
+  faq:
+    - question: How does WattSeal show energy consumption per application?
+      answer: "WattSeal combines hardware energy readings with process CPU and GPU activity to estimate each app’s share. App-level power use is an allocation, not a separate direct measurement from the power supply."
+    - question: Does WattSeal monitor PC power consumption in real time?
+      answer: "Yes. WattSeal displays current power in watts and keeps a history so you can see how computer power usage changes with your workload."
+    - question: Can WattSeal show PC power consumption by component?
+      answer: "Yes. It shows CPU and GPU power consumption and other component activity. Values without a hardware energy sensor may be estimated."
+    - question: How much electricity does a PC use?
+      answer: "PC electricity consumption depends on its components, workload and hours of use. WattSeal helps you monitor your own computer’s electricity usage over time."
+    - question: How does WattSeal estimate PC electricity cost?
+      answer: "It converts accumulated energy use to kilowatt-hours and applies your electricity price. Your actual bill depends on your tariff and how long you use the computer."
+    - question: Can WattSeal show my PC carbon footprint?
+      answer: "WattSeal estimates carbon emissions from electricity use and the selected grid carbon intensity. You can choose or customize the intensity for your region."
+    - question: Which operating systems and hardware does WattSeal support?
+      answer: "WattSeal supports Windows, macOS and Linux, with AMD, Intel and NVIDIA hardware support. Sensor availability can vary by device."
+    - question: Can WattSeal help me reduce PC energy consumption?
+      answer: "It helps identify apps and workloads that use more power. You can then decide whether to close an app or change how you use your PC."
+    - question: "Can I access my power consumption history, and is it private?"
+      answer: "Monitoring history is stored on your device. If you enable an integration such as MQTT, WattSeal can publish data to the service you configure."
+    - question: Is WattSeal free and open source?
+      answer: "Yes. WattSeal is free and open source. Monitoring history is stored locally; optional integrations can publish selected readings to services you configure."
+    - question: Will WattSeal slow down my computer?
+      answer: "WattSeal is built in Rust and designed to keep resource use low. The impact can vary depending on your computer and workload."
+    - question: Which languages does WattSeal support?
+      answer: "The app interface is available in English, French, German, Brazilian Portuguese, Simplified Chinese and Romanian."
+pages:
+  blog:
+    title: "PC Power Monitoring Blog – WattSeal"
+    description: "PC power consumption benchmarks that explain test conditions, hardware readings, and estimated power use by application."
+  benchmarks:
+    title: "PC Power Benchmarks – WattSeal"
+    description: "PC power benchmarks using hardware readings and attributed estimates from WattSeal, with test methods and results."
+  guides:
+    title: "PC Power Monitoring Guides – WattSeal"
+    description: "Step-by-step guides for measuring, reducing, and understanding your PC's power consumption and carbon footprint using WattSeal."
+  video-call-benchmark:
+    title: "Video Call App Power Consumption: Results From a 1-Hour Test"
+    description: "A 1-hour Windows benchmark comparing attributed power estimates for Teams, Google Meet, Discord, Slack, and Zoom."
+article_faq:
+  - question: Does switching video call apps save battery?
+    answer: "This test found a 19.23 W difference between the highest and lowest attributed estimates. It does not predict battery life on other computers."
+  - question: Were Discord Desktop and Discord Web different in this test?
+    answer: "Both had the same reported attributed estimate: 32.64 W. That does not establish that they use identical power in other conditions."
+  - question: Did this benchmark test screen sharing or audio-only calls?
+    answer: "No. It tested one-on-one video calls with the camera and microphone on, so it cannot quantify screen-sharing or audio-only power use."
+blog:
+  author_prefix: "by"
+  index:
+    badge: Blog
+    heading: WattSeal Blog
+    description: "Explore PC power benchmarks with clear test conditions, available hardware readings, and estimated power use by application."
+    featured:
+      href: /blog/power-benchmarks/
+      title: Power benchmarks
+      description: "See what the available hardware readings and attributed app estimates can tell you, with test conditions and limits made clear."
+      link_label: Browse benchmarks
+    latest_heading: Latest benchmarks
+    view_all_href: /blog/power-benchmarks/
+    view_all_label: View all
+    items:
+      - date: 2026-03-19
+        date_label: March 19, 2026
+        href: /blog/power-benchmarks/video-call-power-comparison/
+        title: "Video call apps: power use in a one-hour test"
+        description: "A same-laptop comparison of attributed power estimates for Teams, Meet, Discord, Slack, and Zoom."
+        link_label: Read the benchmark
+  benchmarks:
+    badge: Power benchmarks
+    heading: PC power benchmarks
+    description: "Each benchmark explains its setup, reports available hardware readings, and labels application-level power figures as estimates."
+    items:
+      - date: 2026-03-19
+        date_label: March 19, 2026
+        href: /blog/power-benchmarks/video-call-power-comparison/
+        title: "Video call apps: power use in a one-hour test"
+        description: "A same-laptop comparison of attributed power estimates for Teams, Meet, Discord, Slack, and Zoom."
+        link_label: Read the benchmark
+  guides:
+    badge: Guides
+    heading: PC power monitoring guides
+    description: "Practical guides to understanding computer power use will appear here as they are written and reviewed."
+    empty_title: No guides published yet
+    empty_description: "For a current example, read the video-call benchmark and its test conditions. Its app-level figures are estimates, not direct measurements."
+    link_href: /blog/power-benchmarks/
+    link_label: Browse benchmarks
