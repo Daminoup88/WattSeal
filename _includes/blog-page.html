@@ -1,0 +1,57 @@
+{% assign locale = site.data.locales[page.lang] | default: site.data.locales.en %}
+{% assign copy = locale.blog[page.blog_type] %}
+<section class="blog-page">
+    <div class="container">
+        <header class="blog-page-header">
+            <span class="badge">{{ copy.badge }}</span>
+            <h1>{{ copy.heading }}</h1>
+            <p>{{ copy.description }}</p>
+        </header>
+
+        {% if page.blog_type == 'index' %}
+        <a href="{{ copy.featured.href }}" class="blog-feature-card">
+            <h2>{{ copy.featured.title }}</h2>
+            <p>{{ copy.featured.description }}</p>
+            <span class="btn btn-ghost btn-sm">{{ copy.featured.link_label }} &rarr;</span>
+        </a>
+        <section class="blog-collection" aria-labelledby="latest-articles-heading">
+            <div class="blog-collection-heading">
+                <h2 id="latest-articles-heading">{{ copy.latest_heading }}</h2>
+                <a href="{{ copy.view_all_href }}" class="btn btn-ghost btn-sm">{{ copy.view_all_label }} &rarr;</a>
+            </div>
+            <div class="blog-list">
+                {% for item in copy.items %}
+                <article class="blog-card">
+                    <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date_label }}</time>
+                    <h2><a href="{{ item.href }}">{{ item.title }}</a></h2>
+                    <p>{{ item.description }}</p>
+                    <a href="{{ item.href }}" class="btn btn-ghost btn-sm">{{ item.link_label }} &rarr;</a>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% elsif page.blog_type == 'benchmarks' %}
+        <section class="blog-collection" aria-label="{{ copy.heading }}">
+            <div class="blog-list">
+                {% for item in copy.items %}
+                <article class="blog-card">
+                    <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date_label }}</time>
+                    <h2><a href="{{ item.href }}">{{ item.title }}</a></h2>
+                    <p>{{ item.description }}</p>
+                    <a href="{{ item.href }}" class="btn btn-ghost btn-sm">{{ item.link_label }} &rarr;</a>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% else %}
+        <section class="blog-collection" aria-label="{{ copy.heading }}">
+            <article class="blog-card">
+                <h2>{{ copy.empty_title }}</h2>
+                <p>{{ copy.empty_description }}</p>
+                <a href="{{ copy.link_href }}" class="btn btn-ghost btn-sm">{{ copy.link_label }} &rarr;</a>
+            </article>
+        </section>
+        {% endif %}
+    </div>
+</section>
+{% include cta.html %}

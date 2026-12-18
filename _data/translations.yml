@@ -1,0 +1,15 @@
+homepage:
+  en: /
+  fr: /fr/
+blog:
+  en: /blog/
+  fr: /fr/blog/
+benchmarks:
+  en: /blog/power-benchmarks/
+  fr: /fr/blog/power-benchmarks/
+guides:
+  en: /blog/guides/
+  fr: /fr/blog/guides/
+video-call-benchmark:
+  en: /blog/power-benchmarks/video-call-power-comparison/
+  fr: /fr/blog/power-benchmarks/video-call-power-comparison/

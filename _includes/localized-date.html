@@ -1,0 +1,10 @@
+{% assign date_locale = site.data.locales[include.lang] | default: site.data.locales.en %}
+{% if date_locale.lang == "fr" %}
+  {% assign day = include.date | date: "%-d" %}
+  {% assign month_number = include.date | date: "%-m" | minus: 1 %}
+  {% assign month = date_locale.months[month_number] %}
+  {% assign year = include.date | date: "%Y" %}
+  <time datetime="{{ include.date | date_to_xmlschema }}" lang="{{ date_locale.lang }}">{{ day }} {{ month }} {{ year }}</time>
+{% else %}
+  <time datetime="{{ include.date | date_to_xmlschema }}" lang="{{ date_locale.lang }}">{{ include.date | date: date_locale.date_format }}</time>
+{% endif %}

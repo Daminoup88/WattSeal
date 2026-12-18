@@ -1,18 +1,46 @@
-<nav id="navbar" aria-label="Main Navigation">
+{% assign locale = site.data.locales[page.lang] | default: site.data.locales.en %}
+{% assign translation = site.data.translations[page.translation_key] %}
+<nav id="navbar" aria-label="{{ locale.navigation.main_aria }}">
     <div class="container nav-inner">
-        <a href="/" class="logo" aria-label="WattSeal Home">
-            <img src="/icon.svg" alt="WattSeal" width="32" height="32" aria-hidden="true">
+        <a href="{{ locale.navigation.home_url }}" class="logo" aria-label="{{ locale.navigation.home_aria }}">
+            <img src="/icon.svg" alt="" width="32" height="32" aria-hidden="true">
             WattSeal
         </a>
-        <div class="nav-center">
-            <a href="/blog/" class="nav-center-link" aria-label="Open the WattSeal blog">Blog</a>
+        <div class="nav-preferences">
+            <details class="language-menu">
+                <summary aria-label="{{ locale.navigation.language_menu_aria }}: {{ locale.lang | upcase }}" aria-expanded="false">
+                    <span>{{ locale.lang | upcase }}</span>
+                </summary>
+                <div class="language-menu-options">
+                    {% for language in site.data.languages %}
+                    {% assign language_path = translation[language.code] %}
+                    {% if language_path or language.code == locale.lang %}
+                    {% assign language_path = language_path | default: language.home_url %}
+                    <a href="{{ language_path }}" lang="{{ language.code }}" hreflang="{{ language.code }}" data-language-choice="{{ language.code }}" {% if language.code == locale.lang %}aria-current="page"{% endif %}>
+                        <span class="language-flag" aria-hidden="true"><img src="{{ language.flag }}" alt=""></span>
+                        <span>{{ language.name }}</span>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </details>
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="{{ locale.navigation.switch_to_light }}" aria-pressed="false" data-theme-light="{{ locale.navigation.theme_light | escape }}" data-theme-dark="{{ locale.navigation.theme_dark | escape }}" data-switch-to-light="{{ locale.navigation.switch_to_light | escape }}" data-switch-to-dark="{{ locale.navigation.switch_to_dark | escape }}">
+                <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+                </svg>
+                <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path>
+                </svg>
+                <span class="sr-only" id="themeToggleLabel">{{ locale.navigation.theme_dark }}</span>
+            </button>
         </div>
         <div class="nav-actions">
-            <a href="https://github.com/Daminoup88/WattSeal" target="_blank" rel="noopener" id="navStar" class="btn btn-secondary btn-sm" aria-label="Star Daminoup88/WattSeal on GitHub">
-                <img src="/github.svg" alt="GitHub" width="20" height="20" aria-hidden="true" style="filter:invert(100%) sepia(100%) grayscale(100%) brightness(150%)">
+            <a href="https://github.com/Daminoup88/WattSeal" target="_blank" rel="noopener" id="navStar" class="btn btn-secondary btn-sm" aria-label="{{ locale.navigation.github_aria }}">
+                <img class="dark-black-icon" src="/github.svg" alt="" width="20" height="20" aria-hidden="true">
                 GitHub
             </a>
-            <a href="#download" id="navDownload" class="btn btn-primary btn-sm" aria-label="Download WattSeal">Download</a>
+            <a href="#download" id="navDownload" class="btn btn-primary btn-sm" aria-label="{{ locale.navigation.download_aria }}">{{ locale.navigation.download }}</a>
         </div>
     </div>
 </nav>

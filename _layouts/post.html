@@ -2,17 +2,40 @@
 layout: base
 ---
 
-<article class="post" style="padding-top:10rem">
+{% assign localized_page = locale.pages[page.translation_key] %}
+
+<article class="post">
     <div class="container">
         <div class="post-header">
-            <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>
-            {% if page.author %}<span class="post-author">— {{ page.author }}</span>{% endif %}
-            <h1>{{ page.title }}</h1>
+            {% include localized-date.html date=page.date lang=page.lang %}
+            {% if page.author %}<span class="post-author">{{ locale.blog.author_prefix }} {{ page.author }}</span>{% endif %}
+            <h1>{{ localized_page.title | default: page.title }}</h1>
         </div>
         <div class="post-content">
             {{ content }}
         </div>
     </div>
 </article>
+
+{% if page.translation_key == 'video-call-benchmark' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for faq in locale.article_faq %}
+    {
+      "@type": "Question",
+      "name": {{ faq.question | jsonify }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ faq.answer | jsonify }}
+      }
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endif %}
 
 {% include cta.html %}

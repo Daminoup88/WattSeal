@@ -1,0 +1,8 @@
+- code: en
+  name: English
+  flag: /assets/flags/gb.svg
+  home_url: /
+- code: fr
+  name: Français
+  flag: /assets/flags/fr.svg
+  home_url: /fr/

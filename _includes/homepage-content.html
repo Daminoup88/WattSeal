@@ -1,0 +1,258 @@
+{% assign locale = site.data.locales[page.lang] | default: site.data.locales.en %}
+{% assign home = locale.home %}
+{% assign process = home.process %}
+{% assign history = home.history %}
+{% assign calculator = home.calculator %}
+{% assign cpu_axis = history.cpu_watts_axis %}
+{% assign gpu_axis = history.gpu_watts_axis %}
+{% assign time_axis = history.time_axis %}
+
+        <!-- Hero -->
+        <header class="hero">
+            <div class="container">
+                <h1 id="hero-heading">{{ home.hero.title_before }}<span>{{ home.hero.title_emphasis }}</span>{{ home.hero.title_after }}</h1>
+                <p class="subhead">{{ home.hero.description }}</p>
+
+                <div class="hero-ctas">
+                    <a href="#download" id="hero-download-btn" class="btn btn-primary" aria-label="{{ locale.download.choose | escape }}" data-choose-label="{{ locale.download.choose | escape }}" data-mobile-label="{{ locale.share.send_to_pc | escape }}" data-mobile-aria="{{ locale.share.send_to_pc_aria | escape }}">
+                        {{ locale.download.choose }}
+                    </a>
+                    <a href="https://github.com/Daminoup88/WattSeal" target="_blank" rel="noopener" id="heroStar" class="btn btn-secondary" aria-label="{{ home.hero.github_label | escape }}">
+                        <img class="dark-black-icon" src="/github.svg" alt="GitHub" width="20" height="20" aria-hidden="true">
+                        {{ home.hero.github_label }} <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="hero-proof">
+                    {% for item in home.hero.proof %}
+                    <span id="heroProof{{ forloop.index }}">{{ item }}</span>{% unless forloop.last %} &middot; {% endunless %}
+                    {% endfor %}
+                </div>
+
+                <div class="hero-image-wrapper">
+                    <picture>
+                        <source media="(max-width: 768px)" srcset="/dashboard-400.webp 400w, /dashboard-800.webp 800w" sizes="100vw" type="image/webp">
+                        <source media="(min-width: 769px)" srcset="/dashboard.png" type="image/png">
+                        <img class="hero-dashboard-image" src="/dashboard.png" alt="{{ home.hero.dashboard_alt | escape }}" width="1049" height="533" fetchpriority="high">
+                    </picture>
+                </div>
+            </div>
+        </header>
+
+        <div class="platform-strip" role="group" aria-label="{{ home.platforms.aria | escape }}">
+            {% for item in home.platforms.items %}<span>{{ item }}</span>{% endfor %}
+        </div>
+
+        <!-- Power consumption by application -->
+        <section id="app-power" class="product-section">
+            <div class="container product-grid app-power-grid">
+                <div class="product-copy">
+                    <h2>{{ process.section_title }}</h2>
+                    {% for paragraph in process.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                    <p>{{ process.benchmark_prefix }}<a href="{{ process.benchmark_url }}">{{ process.benchmark_link }}</a>{{ process.benchmark_suffix }}</p>
+                </div>
+                <div class="process-preview" role="group" aria-label="{{ process.preview_aria | escape }}">
+                    <div class="process-toolbar">
+                        <div class="process-toolbar-title">
+                            <h3>{{ process.heading }}</h3>
+                            <span class="example-stamp" aria-label="{{ process.example_aria | escape }}">{{ process.example }}</span>
+                        </div>
+                        <div class="process-preview-meta history-controls" role="group" aria-label="{{ process.metadata_aria | escape }}">
+                            <span class="preview-select">{{ process.period }} <span class="select-chevron" aria-hidden="true">⌄</span></span>
+                            <span class="preview-select">{{ process.top }} <span class="select-chevron" aria-hidden="true">⌄</span></span>
+                        </div>
+                    </div>
+                    <div class="process-table-scroll">
+                        <table class="process-table">
+                            <thead>
+                                <tr>
+                                    {% for column in process.columns %}<th scope="col">{{ column }}</th>{% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in process.rows %}
+                                <tr>
+                                    <th scope="row"><span class="process-app-name">{% if row.icon %}<img src="{{ row.icon }}" alt="" aria-hidden="true" width="16" height="16">{% endif %}{{ row.name }}</span></th>
+                                    {% for value in row.values %}<td>{{ value }}</td>{% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Power history -->
+        <section id="energy-breakdown" class="product-section product-section-alt">
+            <div class="container history-layout">
+                <div class="product-copy">
+                    <h2>{{ history.section_title }}</h2>
+                    {% for paragraph in history.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                </div>
+                <div class="history-preview" role="group" aria-label="{{ history.preview_aria | escape }}">
+                    <div class="history-grid">
+                        <article class="history-chart">
+                            <header class="history-chart-header">
+                                <div class="history-chart-heading"><h3>CPU</h3><span class="example-stamp" aria-label="{{ history.example_aria | escape }}">{{ history.example }}</span></div>
+                                <div class="history-controls"><span class="preview-select">{{ history.last_minute }} <span class="select-chevron" aria-hidden="true">⌄</span></span><span class="preview-select">{{ history.power }} <span class="select-chevron" aria-hidden="true">⌄</span></span><b aria-hidden="true">?</b></div>
+                            </header>
+                            <div class="history-metrics"><span>{{ history.power_label }} <strong>{{ history.cpu_power }}</strong></span><span>{{ history.usage_label }} <strong class="metric-green">{{ history.cpu_usage }}</strong></span></div>
+                            <svg class="history-svg" viewBox="0 0 500 220" role="img" aria-labelledby="cpu-chart-title">
+                                <title id="cpu-chart-title">{{ history.cpu_title | escape }}</title>
+                                <g class="chart-grid">
+                                    <path d="M58 25H490 M58 77H490 M58 129H490 M58 181H490"/>
+                                    <path d="M58 25V181 M130 25V181 M202 25V181 M274 25V181 M346 25V181 M418 25V181 M490 25V181"/>
+                                </g>
+                                <g class="chart-labels">
+                                    <text x="49" y="185" text-anchor="end">{{ cpu_axis[0] }}</text><text x="49" y="133" text-anchor="end">{{ cpu_axis[1] }}</text><text x="49" y="81" text-anchor="end">{{ cpu_axis[2] }}</text><text x="49" y="29" text-anchor="end">{{ cpu_axis[3] }}</text>
+                                    <text x="58" y="205">{{ time_axis[0] }}</text><text x="130" y="205" text-anchor="middle">{{ time_axis[1] }}</text><text x="202" y="205" text-anchor="middle">{{ time_axis[2] }}</text><text x="274" y="205" text-anchor="middle">{{ time_axis[3] }}</text><text x="346" y="205" text-anchor="middle">{{ time_axis[4] }}</text><text x="418" y="205" text-anchor="middle">{{ time_axis[5] }}</text>
+                                </g>
+                                <path class="chart-series" d="M58 82 L66 139 L77 53 L84 37 L92 67 L105 91 L116 108 L129 99 L140 117 L151 95 L162 75 L173 54 L184 30 L195 66 L206 111 L218 94 L229 102 L240 83 L251 69 L262 100 L273 115 L284 85 L295 124 L306 78 L317 99 L328 130 L339 69 L350 88 L361 113 L372 80 L383 104 L394 142 L405 112 L416 126 L427 85 L438 99 L449 119 L460 68 L471 97 L482 84 L490 90"/>
+                            </svg>
+                            <div class="chart-legend"><i></i><span>{{ history.power }}</span></div>
+                        </article>
+                        <article class="history-chart">
+                            <header class="history-chart-header">
+                                <div class="history-chart-heading"><h3>GPU</h3><span class="example-stamp" aria-label="{{ history.example_aria | escape }}">{{ history.example }}</span></div>
+                                <div class="history-controls"><span class="preview-select">{{ history.last_minute }} <span class="select-chevron" aria-hidden="true">⌄</span></span><span class="preview-select">{{ history.power }} <span class="select-chevron" aria-hidden="true">⌄</span></span><b aria-hidden="true">?</b></div>
+                            </header>
+                            <div class="history-metrics"><span>{{ history.power_label }} <strong>{{ history.gpu_power }}</strong></span><span>{{ history.usage_label }} <strong class="metric-green">{{ history.gpu_usage }}</strong></span></div>
+                            <svg class="history-svg" viewBox="0 0 500 220" role="img" aria-labelledby="gpu-chart-title">
+                                <title id="gpu-chart-title">{{ history.gpu_title | escape }}</title>
+                                <g class="chart-grid">
+                                    <path d="M58 25H490 M58 77H490 M58 129H490 M58 181H490"/>
+                                    <path d="M58 25V181 M130 25V181 M202 25V181 M274 25V181 M346 25V181 M418 25V181 M490 25V181"/>
+                                </g>
+                                <g class="chart-labels">
+                                    <text x="49" y="185" text-anchor="end">{{ gpu_axis[0] }}</text><text x="49" y="133" text-anchor="end">{{ gpu_axis[1] }}</text><text x="49" y="81" text-anchor="end">{{ gpu_axis[2] }}</text><text x="49" y="29" text-anchor="end">{{ gpu_axis[3] }}</text>
+                                    <text x="58" y="205">{{ time_axis[0] }}</text><text x="130" y="205" text-anchor="middle">{{ time_axis[1] }}</text><text x="202" y="205" text-anchor="middle">{{ time_axis[2] }}</text><text x="274" y="205" text-anchor="middle">{{ time_axis[3] }}</text><text x="346" y="205" text-anchor="middle">{{ time_axis[4] }}</text><text x="418" y="205" text-anchor="middle">{{ time_axis[5] }}</text>
+                                </g>
+                                <path class="chart-series" d="M58 28 L68 30 L78 40 L88 42 L98 45 L108 47 L118 50 L128 72 L138 84 L148 113 L158 128 L168 134 L178 129 L188 133 L198 130 L208 134 L218 131 L228 133 L238 130 L248 132 L258 129 L268 133 L278 131 L288 133 L298 130 L308 132 L318 130 L328 133 L338 131 L348 132 L358 129 L368 133 L378 130 L388 132 L398 131 L408 133 L418 129 L428 132 L438 131 L448 133 L458 130 L468 132 L478 128 L490 46"/>
+                            </svg>
+                            <div class="chart-legend"><i></i><span>{{ history.power }}</span></div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Electricity cost and carbon footprint -->
+        <section id="electricity-cost" class="product-section">
+            <div class="container product-grid calculator-grid">
+                <div class="product-copy">
+                    <h2>{{ calculator.section_title }}</h2>
+                    <p>{{ calculator.section_description }}</p>
+                </div>
+                <div class="energy-calculator" role="group" aria-labelledby="calculator-title"
+                     data-number-locale="{{ locale.number_locale }}"
+                     data-hour-one="{{ calculator.hour_one | escape }}"
+                     data-hour-other="{{ calculator.hour_other | escape }}"
+                     data-day-one="{{ calculator.day_one | escape }}"
+                     data-day-other="{{ calculator.day_other | escape }}"
+                     data-per-month="{{ calculator.per_month | escape }}"
+                     data-carbon-month="{{ calculator.carbon_month | escape }}"
+                     data-range-separator="{{ calculator.range_separator | escape }}">
+                    <div class="calculator-heading">
+                        <h3 id="calculator-title">{{ calculator.title }}</h3>
+                    </div>
+                    <div class="calculator-inputs">
+                        <label for="usage-hours">{{ calculator.hours_label }}</label>
+                        <div class="calculator-range"><input id="usage-hours" type="range" min="0.5" max="12" step="0.5" value="2.5"><output id="usage-hours-value" for="usage-hours">{{ calculator.hour_other }}</output></div>
+                    </div>
+                    <div class="calculator-inputs">
+                        <label for="usage-days">{{ calculator.days_label }}</label>
+                        <div class="calculator-range"><input id="usage-days" type="range" min="1" max="30" step="1" value="30"><output id="usage-days-value" for="usage-days">{{ calculator.day_other }}</output></div>
+                    </div>
+                    <div class="calculator-results" aria-live="polite">
+                        <div class="calculator-result">
+                            <span>{{ calculator.energy_label }}</span>
+                            <strong id="energy-result">{{ calculator.initial_energy }}</strong>
+                            <small>{{ calculator.energy_unit }}</small>
+                        </div>
+                        <div class="calculator-result calculator-cost">
+                            <span>{{ calculator.cost_label }}</span>
+                            <strong id="cost-result">{{ calculator.initial_cost }}</strong>
+                            <small>{{ calculator.per_month }}</small>
+                        </div>
+                        <div class="calculator-result calculator-emissions">
+                            <span>{{ calculator.carbon_label }}</span>
+                            <strong id="carbon-result">{{ calculator.initial_carbon }}</strong>
+                            <small>{{ calculator.carbon_month }}</small>
+                        </div>
+                    </div>
+                    <p class="calculator-sources">{{ calculator.sources_label }} <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table?lang=en" target="_blank" rel="noopener">{{ calculator.eurostat }}</a><span aria-hidden="true"> · </span><a href="https://ourworldindata.org/grapher/electricity-mix?tab=chart&amp;time=2024&amp;country=FRA~DEU&amp;metric=carbon_intensity&amp;source=total" target="_blank" rel="noopener">{{ calculator.carbon_data }}</a></p>
+                </div>
+            </div>
+        </section>
+
+        <script>
+            (() => {
+                const calculator = document.querySelector('.energy-calculator');
+                if (!calculator) return;
+
+                const hoursInput = document.getElementById('usage-hours');
+                const hoursOutput = document.getElementById('usage-hours-value');
+                const daysInput = document.getElementById('usage-days');
+                const daysOutput = document.getElementById('usage-days-value');
+                const energyOutput = document.getElementById('energy-result');
+                const costOutput = document.getElementById('cost-result');
+                const carbonOutput = document.getElementById('carbon-result');
+
+                if (!hoursInput || !hoursOutput || !daysInput || !daysOutput || !energyOutput || !costOutput || !carbonOutput) {
+                    throw new Error('The energy estimate calculator is missing required elements.');
+                }
+
+                const locale = calculator.dataset.numberLocale;
+                const wholeNumberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+                const energyFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+                const currencyFormat = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+                const gramFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+                const kilogramFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+
+                const updateEstimate = () => {
+                    const hours = Number(hoursInput.value);
+                    const days = Number(daysInput.value);
+                    const energyKwh = (200 * hours * days) / 1000;
+                    hoursOutput.value = `${wholeNumberFormat.format(hours)} ${hours === 1 ? calculator.dataset.hourOne : calculator.dataset.hourOther}`;
+                    daysOutput.value = `${wholeNumberFormat.format(days)} ${days === 1 ? calculator.dataset.dayOne : calculator.dataset.dayOther}`;
+                    energyOutput.textContent = energyFormat.format(energyKwh);
+                    const lowerCost = currencyFormat.format(Math.floor(energyKwh * 0.2203));
+                    const higherCost = currencyFormat.format(Math.ceil(energyKwh * 0.2485));
+                    costOutput.textContent = `${lowerCost}${calculator.dataset.rangeSeparator}${higherCost}`;
+                    const formatCarbon = (grams) => grams < 1000
+                        ? `${gramFormat.format(Math.round(grams / 100) * 100)} g`
+                        : `${kilogramFormat.format(Math.round(grams / 1000))} kg`;
+                    carbonOutput.textContent = `${formatCarbon(energyKwh * 40.48)}${calculator.dataset.rangeSeparator}${formatCarbon(energyKwh * 336.38)}`;
+                };
+
+                hoursInput.addEventListener('input', updateEstimate);
+                daysInput.addEventListener('input', updateEstimate);
+                updateEstimate();
+            })();
+        </script>
+
+        <!-- Compatibility and privacy -->
+        <section id="compatibility" class="compat-section">
+            <div class="container compat-inner">
+                <h2>{{ home.compatibility.title }}</h2>
+                <p>{{ home.compatibility.description }}</p>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq">
+            <div class="container">
+                <div class="section-header">
+                    <h2>{{ home.faq_title }}</h2>
+                </div>
+                <div class="faq-list">
+                    {% for item in home.faq %}
+                    <details><summary>{{ item.question }}</summary><p>{{ item.answer }}</p></details>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Download CTA -->
+        {% include cta.html %}

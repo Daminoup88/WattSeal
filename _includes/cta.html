@@ -1,41 +1,42 @@
+{% assign locale = site.data.locales[page.lang] | default: site.data.locales.en %}
 <section id="download" class="download-section">
     <div class="container">
         <div class="section-header">
-            <h2 id="downloadTitle">Get WattSeal Free</h2>
-            <p id="downloadIntro">Start monitoring your PC's power consumption today.</p>
+            <h2 id="downloadTitle">{{ locale.download.section_title }}</h2>
+            <p id="downloadIntro">{{ locale.download.section_description }}</p>
         </div>
         
         <div class="os-buttons" id="download-buttons">
-            <a href="https://github.com/Daminoup88/WattSeal/releases/latest/download/WattSeal-windows.exe" class="btn btn-os" data-os="Windows">
+            <a href="https://github.com/Daminoup88/WattSeal/releases/latest/download/WattSeal-windows.exe" class="btn btn-os" data-os="Windows" data-hero-label="{{ locale.download.windows_hero | escape }}">
                 <img src="/windows.svg" alt="Windows" width="24" height="24" aria-hidden="true">
-                Download for Windows (.exe)
+                {{ locale.download.windows }}
             </a>
             
-            <a href="https://github.com/Daminoup88/WattSeal/releases/latest/download/WattSeal-macos.dmg" class="btn btn-os" data-os="macOS">
+            <a href="https://github.com/Daminoup88/WattSeal/releases/latest/download/WattSeal-macos.dmg" class="btn btn-os" data-os="macOS" data-hero-label="{{ locale.download.macos_hero | escape }}">
                 <img src="/apple.svg" alt="Apple" width="24" height="24" aria-hidden="true">
-                Download for macOS (Apple Silicon)
+                {{ locale.download.macos }}
             </a>
             
-            <a href="https://github.com/Daminoup88/WattSeal/releases/latest/download/WattSeal-linux.AppImage" class="btn btn-os" data-os="Linux">
+            <a href="https://github.com/Daminoup88/WattSeal/releases/latest/download/WattSeal-linux.AppImage" class="btn btn-os" data-hero-label="{{ locale.download.linux_hero | escape }}" data-os="Linux">
                 <img src="/linux.svg" alt="Linux" width="24" height="24" aria-hidden="true">
-                Download for Linux
+                {{ locale.download.linux }}
             </a>
 
             <div id="mobile-cta" class="mobile-cta" style="display:none">
-                <p>WattSeal is a desktop app</p>
-                <p>It monitors your PC's power consumption in real time. You'll need a Windows, macOS, or Linux computer to run it.</p>
-                <button class="btn btn-primary" onclick="doShare(this)">
+                <p>{{ locale.download.mobile_title }}</p>
+                <p>{{ locale.download.mobile_description }}</p>
+                <button class="btn btn-primary" onclick="doShare(this)" aria-label="{{ locale.share.send_to_pc_aria | escape }}">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
                         <polyline points="16 6 12 2 8 6"/>
                         <line x1="12" y1="2" x2="12" y2="15"/>
                     </svg>
-                    Send to my PC
+                    {{ locale.share.send_to_pc }}
                 </button>
-                <p class="mobile-cta-hint" id="copy-feedback">Opens your share sheet, or copies the link to your clipboard.</p>
+                <p class="mobile-cta-hint" id="copy-feedback" role="status" aria-live="polite">{{ locale.share.share_hint }}</p>
             </div>
         </div>
         
-        <p class="download-promise">Always free. Always open source. No telemetry. Your data stays on your machine.</p>
+        <p class="download-promise">{{ locale.download.promise }}</p>
     </div>
 </section>
