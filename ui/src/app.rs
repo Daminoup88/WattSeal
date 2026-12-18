@@ -39,8 +39,8 @@ use crate::{
         info_modal_top_process, modal_close, na, theme_name,
     },
     types::{
-        AppLanguage, CarbonIntensity, CountryKey, ElectricityCost, ProcessLimit, PsuClass, PsuEfficiency, SensorRecord,
-        TimeRange,
+        AppLanguage, CarbonIntensity, CountryKey, DashboardTimeRange, ElectricityCost, ProcessLimit, PsuClass,
+        PsuEfficiency, SensorRecord, TimeRange,
     },
 };
 
@@ -75,6 +75,8 @@ pub struct App {
     theme: AppTheme,
     database: Database,
     all_time_data: AllTimeData,
+    dashboard_time_range: DashboardTimeRange,
+    dashboard_energy_wh: Option<f64>,
     tick_count: u64,
     show_close_dialog: bool,
     close_behavior: CloseBehavior,
@@ -192,6 +194,8 @@ impl App {
             database,
             hardware_info,
             all_time_data: AllTimeData::default(),
+            dashboard_time_range: DashboardTimeRange::default(),
+            dashboard_energy_wh: None,
             tick_count: 0,
             show_close_dialog: false,
             close_behavior,
@@ -199,6 +203,7 @@ impl App {
             database_migration_pending: false,
         };
         app.refresh_all_time_data();
+        app.refresh_dashboard_energy();
         let task = Task::done(Message::FetchAllChartsData(TimeRange::default()));
 
         (app, task)
@@ -233,6 +238,8 @@ impl App {
                 database,
                 hardware_info: HardwareInfo::default(),
                 all_time_data: AllTimeData::default(),
+                dashboard_time_range: DashboardTimeRange::default(),
+                dashboard_energy_wh: None,
                 tick_count: 0,
                 show_close_dialog: false,
                 close_behavior: CloseBehavior::default(),
@@ -258,6 +265,7 @@ impl App {
                     }
                 }
                 self.refresh_all_time_data();
+                self.refresh_dashboard_energy();
                 self.tick_count += 1;
                 // Need to wait for 2 ticks before refreshing processes for the first time because it needs 2 ticks to compute the delta
                 if self.tick_count == 2 || self.tick_count % 10 == 0 {
@@ -415,6 +423,7 @@ impl App {
                     self.persist_ui_settings();
                 }
                 self.refresh_all_time_data();
+                self.refresh_dashboard_energy();
                 self.reload_all_charts();
                 Task::none()
             }
@@ -430,6 +439,7 @@ impl App {
                     self.persist_ui_settings();
                 }
                 self.refresh_all_time_data();
+                self.refresh_dashboard_energy();
                 self.reload_all_charts();
                 Task::none()
             }
@@ -469,6 +479,13 @@ impl App {
             Message::ChangeChartTimeRange(table_name, time_range) => {
                 if let Some(sensor) = self.sensors.get_mut(&table_name) {
                     return sensor.update_time_range(time_range);
+                }
+                Task::none()
+            }
+            Message::ChangeDashboardTimeRange(time_range) => {
+                if self.dashboard_time_range != time_range {
+                    self.dashboard_time_range = time_range;
+                    self.refresh_dashboard_energy();
                 }
                 Task::none()
             }
@@ -641,7 +658,8 @@ impl App {
         let page_content = match self.current_page {
             Page::Dashboard => self.dashboard_page.view(
                 &self.sensors,
-                &self.all_time_data,
+                &self.dashboard_time_range,
+                self.dashboard_energy_wh,
                 self.language,
                 self.carbon_intensity,
                 self.electricity_cost,
@@ -986,6 +1004,26 @@ impl App {
                         .map(|(k, v)| (k, v * factor))
                         .collect(),
                 };
+            }
+        }
+    }
+
+    fn refresh_dashboard_energy(&mut self) {
+        let energy = match self.dashboard_time_range.time_range() {
+            Some(time_range) => {
+                let end_time = SystemTime::now();
+                let start_time = end_time - std::time::Duration::from_secs(time_range.seconds() as u64);
+                self.database.total_energy_in_time_range(start_time, end_time)
+            }
+            None => self.database.all_time_total_energy(),
+        };
+        match energy {
+            Ok(energy) => {
+                self.dashboard_energy_wh = Some(energy.as_watt_hours() * self.psu_factor());
+            }
+            Err(error) => {
+                self.dashboard_energy_wh = None;
+                common::clog!("✗ Failed to load dashboard energy from database: {error}");
             }
         }
     }

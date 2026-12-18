@@ -4,7 +4,8 @@ use crate::{
     pages::Page,
     themes::AppTheme,
     types::{
-        AppLanguage, CarbonIntensity, Currency, ElectricityCost, ProcessLimit, PsuEfficiency, SensorRecord, TimeRange,
+        AppLanguage, CarbonIntensity, Currency, DashboardTimeRange, ElectricityCost, ProcessLimit, PsuEfficiency,
+        SensorRecord, TimeRange,
     },
 };
 
@@ -29,6 +30,7 @@ pub enum Message {
     CloseSettings,
     ChangeChartMetricType(String, MetricKind),
     ChangeChartTimeRange(String, TimeRange),
+    ChangeDashboardTimeRange(DashboardTimeRange),
     ChangeProcessLimit(ProcessLimit),
     ChangeCustomProcessLimit(String),
     UpdateChartData(Vec<SensorRecord>),

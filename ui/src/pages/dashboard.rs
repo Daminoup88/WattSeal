@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use common::{AllTimeData, DatabaseEntry, ProcessData, TotalData};
+use common::{DatabaseEntry, ProcessData, TotalData};
 use iced::{
     Alignment, Element, Length, Padding,
     alignment::{Horizontal, Vertical},
-    widget::{Column, Container, Row, Scrollable, Text, button, rule},
+    widget::{Column, Container, Row, Scrollable, Text, button, pick_list, rule, stack},
 };
 
 use crate::{
@@ -13,6 +13,7 @@ use crate::{
     styles::{
         button::ButtonStyle,
         container::ContainerStyle,
+        picklist::PickListStyle,
         scrollable::ScrollableStyle,
         style_constants::{
             FONT_BOLD, FONT_SIZE_BODY, FONT_SIZE_LARGE, FONT_SIZE_SUBTITLE, FONT_SIZE_TITLE, PADDING_LARGE,
@@ -22,10 +23,10 @@ use crate::{
     },
     themes::AppTheme,
     translations::{
-        all_time, current_power_consumption, electricity_bill, emissions, format_emissions, format_energy,
-        format_number, zero_carbon_intensity_warning,
+        TranslatedDashboardTimeRange, all_time, current_power_consumption, electricity_bill, emissions,
+        format_emissions, format_energy, format_number, na, time_range_name, zero_carbon_intensity_warning,
     },
-    types::{AppLanguage, CarbonIntensity, ElectricityCost},
+    types::{AppLanguage, CarbonIntensity, DashboardTimeRange, ElectricityCost},
 };
 
 /// Dashboard page showing total power, charts, and process summary.
@@ -35,7 +36,8 @@ impl DashboardPage {
     pub fn view<'a>(
         &'a self,
         sensors: &'a HashMap<String, SensorState>,
-        all_time_data: &'a AllTimeData,
+        dashboard_time_range: &'a DashboardTimeRange,
+        dashboard_energy_wh: Option<f64>,
         language: AppLanguage,
         carbon_intensity: CarbonIntensity,
         electricity_cost: ElectricityCost,
@@ -45,7 +47,14 @@ impl DashboardPage {
             .padding(Padding::from(PADDING_LARGE))
             .width(Length::Fill)
             .height(Length::Fill)
-            .push(self.view_power_summary(sensors, all_time_data, language, carbon_intensity, electricity_cost));
+            .push(self.view_power_summary(
+                sensors,
+                dashboard_time_range,
+                dashboard_energy_wh,
+                language,
+                carbon_intensity,
+                electricity_cost,
+            ));
 
         let additional_content = Column::new()
             .spacing(SPACING_XLARGE)
@@ -69,7 +78,8 @@ impl DashboardPage {
     fn view_power_summary<'a>(
         &'a self,
         sensors: &'a HashMap<String, SensorState>,
-        all_time_data: &'a AllTimeData,
+        dashboard_time_range: &'a DashboardTimeRange,
+        dashboard_energy_wh: Option<f64>,
         language: AppLanguage,
         carbon_intensity: CarbonIntensity,
         electricity_cost: ElectricityCost,
@@ -105,19 +115,42 @@ impl DashboardPage {
                     .push(Text::new("W").size(FONT_SIZE_TITLE).class(TextStyle::Muted)),
             );
 
-        let total_energy_wh = all_time_data
-            .components
-            .get(TotalData::table_name_static())
-            .copied()
-            .map(|energy| energy.as_watt_hours())
-            .unwrap_or(0.0);
-
-        let carbon_grams = wh_to_co2_grams(total_energy_wh, carbon_intensity.g_per_kwh);
-        let bill = (total_energy_wh / 1000.0) * electricity_cost.price_per_kwh;
-
-        let (energy_val, energy_unit) = format_energy(total_energy_wh, language);
-        let (emissions_val, emissions_unit) = format_emissions(carbon_grams, language);
-        let bill_val = format_number(bill.max(0.0), 2, language);
+        let (energy_val, energy_unit, emissions_val, emissions_unit, bill_val) =
+            if let Some(total_energy_wh) = dashboard_energy_wh {
+                let carbon_grams = wh_to_co2_grams(total_energy_wh, carbon_intensity.g_per_kwh);
+                let bill = (total_energy_wh / 1000.0) * electricity_cost.price_per_kwh;
+                let (energy_val, energy_unit) = format_energy(total_energy_wh, language);
+                let (emissions_val, emissions_unit) = format_emissions(carbon_grams, language);
+                (
+                    energy_val,
+                    energy_unit,
+                    emissions_val,
+                    emissions_unit,
+                    format_number(bill.max(0.0), 2, language),
+                )
+            } else {
+                (
+                    na(language).to_string(),
+                    "",
+                    na(language).to_string(),
+                    "",
+                    na(language).to_string(),
+                )
+            };
+        let energy_label = match dashboard_time_range.time_range() {
+            Some(range) => time_range_name(language, &range),
+            None => all_time(language),
+        };
+        let range_selector = pick_list(
+            TranslatedDashboardTimeRange::options(language),
+            Some(TranslatedDashboardTimeRange::new(
+                dashboard_time_range.clone(),
+                language,
+            )),
+            |translated: TranslatedDashboardTimeRange| Message::ChangeDashboardTimeRange(translated.range),
+        )
+        .class(PickListStyle::TimeRange)
+        .menu_class(PickListStyle::TimeRange);
 
         let help_button = button(Text::new("?").size(FONT_SIZE_BODY).font(FONT_BOLD))
             .class(ButtonStyle::InfoHelp)
@@ -129,12 +162,7 @@ impl DashboardPage {
             .align_x(Alignment::Center)
             .push(
                 Row::new()
-                    .push(metric_tile(
-                        all_time(language),
-                        energy_val,
-                        energy_unit,
-                        TextStyle::Secondary,
-                    ))
+                    .push(metric_tile(energy_label, energy_val, energy_unit, TextStyle::Secondary))
                     // space for help button alignment
                     .push(Text::new(" ").size(FONT_SIZE_BODY).width(Length::Fixed(24.0))),
             )
@@ -169,12 +197,20 @@ impl DashboardPage {
                 TextStyle::Primary,
             ));
 
-        let side = Row::new()
+        let metrics = Row::new()
             .width(Length::FillPortion(1))
             .align_y(Alignment::Center)
             .spacing(SPACING_SMALL)
             .push(metrics_left.width(Length::FillPortion(1)))
             .push(bill_col.width(Length::FillPortion(1)));
+
+        let side = stack![
+            metrics.width(Length::FillPortion(1)),
+            Container::new(range_selector)
+                .width(Length::FillPortion(1))
+                .align_x(Horizontal::Right)
+        ]
+        .width(Length::FillPortion(1));
 
         let content = Row::new()
             .width(Length::Fill)

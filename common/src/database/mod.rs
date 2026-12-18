@@ -529,6 +529,31 @@ impl Database {
         Ok(to_system_time_records_with_duration(sensor_data_list))
     }
 
+    /// Sums the stored total-energy readings in the given time range without averaging or normalization.
+    pub fn total_energy_in_time_range(
+        &self,
+        start_time: SystemTime,
+        end_time: SystemTime,
+    ) -> Result<EnergyUj, DatabaseError> {
+        let start_time_millis = to_epoch_millis(start_time)?;
+        let end_time_millis = to_epoch_millis(end_time)?;
+        Ok(self.conn.query_row(
+            "SELECT COALESCE(SUM(total_energy_uj), 0) FROM total_data \
+             WHERE timestamp >= ?1 AND timestamp < ?2",
+            params![start_time_millis, end_time_millis],
+            |row| row.get(0),
+        )?)
+    }
+
+    /// Sums all stored total-energy readings.
+    pub fn all_time_total_energy(&self) -> Result<EnergyUj, DatabaseError> {
+        Ok(self
+            .conn
+            .query_row("SELECT COALESCE(SUM(total_energy_uj), 0) FROM total_data", [], |row| {
+                row.get(0)
+            })?)
+    }
+
     /// Queries all sensor tables between two timestamps.
     pub fn select_all_data_in_time_range(
         &mut self,
@@ -1180,5 +1205,35 @@ mod settings_tests {
             database.load_ui_settings().unwrap().unwrap().close_behavior,
             CloseBehavior::Ask
         );
+    }
+
+    #[test]
+    fn total_energy_queries_sum_stored_records_without_normalizing_them() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE total_data (
+                timestamp INTEGER NOT NULL,
+                duration_ms INTEGER NOT NULL,
+                total_energy_uj INTEGER NOT NULL
+            );
+            INSERT INTO total_data VALUES
+                (100, 1000, 1000000),
+                (200, 3600000, 7200000),
+                (300, 1000, 3000000);",
+        )
+        .unwrap();
+        let database = Database { conn, tables: None };
+
+        let range_total = database
+            .total_energy_in_time_range(
+                SystemTime::UNIX_EPOCH + Duration::from_millis(150),
+                SystemTime::UNIX_EPOCH + Duration::from_millis(300),
+            )
+            .unwrap();
+        let all_time_total = database.all_time_total_energy().unwrap();
+
+        assert_eq!(range_total.as_u64(), 7_200_000);
+        assert_eq!(all_time_total.as_u64(), 11_200_000);
+        assert!(range_total <= all_time_total);
     }
 }

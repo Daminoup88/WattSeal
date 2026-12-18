@@ -3,7 +3,8 @@ use common::{CPUData, DatabaseEntry, DiskData, GPUData, MetricKind, NetworkData,
 use crate::{
     themes::AppTheme,
     types::{
-        AppLanguage, CarbonIntensity, CountryKey, ElectricityCost, ProcessLimit, PsuClass, PsuEfficiency, TimeRange,
+        AppLanguage, CarbonIntensity, CountryKey, DashboardTimeRange, ElectricityCost, ProcessLimit, PsuClass,
+        PsuEfficiency, TimeRange,
     },
 };
 
@@ -2294,6 +2295,35 @@ impl std::fmt::Display for TranslatedTimeRange {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct TranslatedDashboardTimeRange {
+    pub range: DashboardTimeRange,
+    language: AppLanguage,
+}
+
+impl TranslatedDashboardTimeRange {
+    pub fn new(range: DashboardTimeRange, language: AppLanguage) -> Self {
+        Self { range, language }
+    }
+
+    pub fn options(language: AppLanguage) -> Vec<Self> {
+        DashboardTimeRange::all()
+            .iter()
+            .cloned()
+            .map(|range| Self::new(range, language))
+            .collect()
+    }
+}
+
+impl std::fmt::Display for TranslatedDashboardTimeRange {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self.range.time_range() {
+            Some(range) => write!(f, "{}", time_range_name(self.language, &range)),
+            None => write!(f, "{}", all_time(self.language)),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct TranslatedMetricType {
     pub metric: MetricKind,
     language: AppLanguage,
@@ -2971,6 +3001,27 @@ pub fn format_emissions(co2_grams: f64, language: AppLanguage) -> (String, &'sta
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dashboard_time_ranges_are_ordered_and_default_to_all_time() {
+        let options: Vec<_> = TranslatedDashboardTimeRange::options(AppLanguage::English)
+            .into_iter()
+            .map(|range| range.to_string())
+            .collect();
+
+        assert_eq!(
+            options,
+            [
+                "Last Hour",
+                "Last 24 Hours",
+                "Last Week",
+                "Last Month",
+                "Last Year",
+                "All Time",
+            ]
+        );
+        assert_eq!(DashboardTimeRange::default(), DashboardTimeRange::AllTime);
+    }
 
     #[test]
     fn german_language_is_selectable_and_round_trips() {

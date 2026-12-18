@@ -145,6 +145,44 @@ impl TimeRange {
     }
 }
 
+/// Time range used by the dashboard energy summary, including its all-time view.
+#[derive(Default, Clone, PartialEq, Debug)]
+pub enum DashboardTimeRange {
+    LastHour,
+    Last24Hours,
+    LastWeek,
+    LastMonth,
+    LastYear,
+    #[default]
+    AllTime,
+}
+
+impl DashboardTimeRange {
+    /// Returns the chart time range when this is a bounded period.
+    pub fn time_range(&self) -> Option<TimeRange> {
+        match self {
+            DashboardTimeRange::LastHour => Some(TimeRange::LastHour),
+            DashboardTimeRange::Last24Hours => Some(TimeRange::Last24Hours),
+            DashboardTimeRange::LastWeek => Some(TimeRange::LastWeek),
+            DashboardTimeRange::LastMonth => Some(TimeRange::LastMonth),
+            DashboardTimeRange::LastYear => Some(TimeRange::LastYear),
+            DashboardTimeRange::AllTime => None,
+        }
+    }
+
+    /// Returns the dashboard summary ranges, ordered from shortest to longest.
+    pub fn all() -> &'static [DashboardTimeRange] {
+        &[
+            DashboardTimeRange::LastHour,
+            DashboardTimeRange::Last24Hours,
+            DashboardTimeRange::LastWeek,
+            DashboardTimeRange::LastMonth,
+            DashboardTimeRange::LastYear,
+            DashboardTimeRange::AllTime,
+        ]
+    }
+}
+
 impl Display for TimeRange {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
