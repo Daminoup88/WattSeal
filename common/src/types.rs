@@ -6,7 +6,7 @@ use std::{
 
 use rusqlite::{
     ToSql,
-    types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef},
+    types::{Assign, FromSql, FromSqlError, FromSqlResult, ValueRef},
 };
 use serde::{Deserialize, Serialize};
 
@@ -117,8 +117,8 @@ impl EnergyUj {
 }
 
 impl ToSql for EnergyUj {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(ToSqlOutput::from(self.0 as i64))
+    fn to_sql(&self, assign: Assign<'_>) -> rusqlite::Result<()> {
+        assign.assign_int(self.0 as i64)
     }
 }
 
@@ -218,8 +218,8 @@ impl std::ops::AddAssign<u64> for Byte {
 }
 
 impl ToSql for Byte {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(ToSqlOutput::from(self.0 as i64))
+    fn to_sql(&self, assign: Assign<'_>) -> rusqlite::Result<()> {
+        assign.assign_int(self.0 as i64)
     }
 }
 
