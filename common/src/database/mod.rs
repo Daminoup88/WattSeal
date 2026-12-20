@@ -24,6 +24,10 @@ pub const DATABASE_TARGET_VERSION: i32 = 3;
 pub const LIVE_SAMPLING_PERIOD_SECONDS: i64 = 1;
 pub const HOURLY_SAMPLING_PERIOD_SECONDS: i64 = 3600;
 pub const HOUR_MS: i64 = 3_600_000;
+/// Upper bound for the `-wal` file after a checkpoint. Without it, SQLite keeps the WAL at its
+/// high-water mark forever, so a single big transaction (e.g. the daily purge) leaves a huge
+/// file behind (#170).
+pub const WAL_SIZE_LIMIT_BYTES: i64 = 4 * 1024 * 1024;
 
 pub fn is_live_duration(duration_ms: i64) -> bool {
     duration_ms < HOUR_MS
@@ -210,13 +214,19 @@ impl Database {
 
     fn open_connection() -> Result<Connection, DatabaseError> {
         let conn = Connection::open(crate::paths::database_path())?;
+        Self::configure_connection(&conn)?;
+        Self::create_settings_table_if_not_exists(&conn)?;
+        Ok(conn)
+    }
+
+    fn configure_connection(conn: &Connection) -> Result<(), DatabaseError> {
         conn.pragma_update(None, "journal_mode", "WAL")?;
         conn.pragma_update(None, "synchronous", "NORMAL")?;
         conn.pragma_update(None, "busy_timeout", "5000")?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
         conn.pragma_update(None, "auto_vacuum", "INCREMENTAL")?;
-        Self::create_settings_table_if_not_exists(&conn)?;
-        Ok(conn)
+        conn.pragma_update(None, "journal_size_limit", WAL_SIZE_LIMIT_BYTES)?;
+        Ok(())
     }
 
     fn create_settings_table_if_not_exists(conn: &Connection) -> Result<(), DatabaseError> {
@@ -1116,6 +1126,57 @@ fn align_to_window_start(timestamp_ms: i64, window_ms: i64) -> i64 {
 #[cfg(test)]
 mod settings_tests {
     use super::*;
+
+    fn wal_size(db_path: &std::path::Path) -> u64 {
+        let mut wal = db_path.as_os_str().to_owned();
+        wal.push("-wal");
+        std::fs::metadata(wal).map(|m| m.len()).unwrap_or(0)
+    }
+
+    /// Regression test for #170: one large transaction (e.g. the daily purge) used to
+    /// inflate the WAL file, which SQLite then reused forever without shrinking it.
+    #[test]
+    fn wal_file_shrinks_back_after_a_large_transaction() {
+        let path = std::env::temp_dir().join(format!(
+            "wattseal-wal-{}-{}.db",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let mut conn = Connection::open(&path).unwrap();
+        Database::configure_connection(&conn).unwrap();
+        conn.execute_batch("CREATE TABLE t (id INTEGER PRIMARY KEY, payload BLOB NOT NULL)")
+            .unwrap();
+
+        // One big transaction: ~32 MB of WAL frames, far above the auto-checkpoint threshold.
+        let tx = conn.transaction().unwrap();
+        for _ in 0..8_000 {
+            tx.execute("INSERT INTO t (payload) VALUES (zeroblob(4000))", [])
+                .unwrap();
+        }
+        tx.commit().unwrap();
+        assert!(wal_size(&path) > 16 * 1024 * 1024, "test setup should inflate the WAL");
+
+        // Normal small writes afterwards, like the 1 Hz collector. Auto-checkpoint resets the WAL.
+        for _ in 0..3_000 {
+            conn.execute("INSERT INTO t (payload) VALUES (zeroblob(16))", [])
+                .unwrap();
+        }
+
+        let size = wal_size(&path);
+        drop(conn);
+        for suffix in ["", "-wal", "-shm"] {
+            let mut p = path.as_os_str().to_owned();
+            p.push(suffix);
+            let _ = std::fs::remove_file(p);
+        }
+        assert!(
+            size <= WAL_SIZE_LIMIT_BYTES as u64,
+            "WAL stayed at {size} bytes after checkpoints, limit is {WAL_SIZE_LIMIT_BYTES}"
+        );
+    }
 
     #[test]
     fn existing_settings_default_to_asking_before_close() {
