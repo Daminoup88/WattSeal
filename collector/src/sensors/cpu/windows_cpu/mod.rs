@@ -92,6 +92,8 @@ impl Default for CPUValues {
 pub struct WindowsCPUSensor {
     msr_reader: MSRReader,
     last_energy_measurement: Cell<CPUValues>,
+    /// Whether a previous reading exists to compute a delta from.
+    has_baseline: Cell<bool>,
 }
 
 impl WindowsCPUSensor {
@@ -105,6 +107,7 @@ impl WindowsCPUSensor {
         Ok(WindowsCPUSensor {
             msr_reader,
             last_energy_measurement: Cell::new(CPUValues::default()),
+            has_baseline: Cell::new(false),
         })
     }
 
@@ -116,11 +119,19 @@ impl WindowsCPUSensor {
 
         self.last_energy_measurement.set(current_energy);
 
-        if energy_values.total_energy.is_none() {
-            return Err(SensorError::ReadError("Failed to calculate energy".to_string()));
-        }
-        Ok(energy_values)
+        check_energy_delta(self.has_baseline.replace(true), energy_values)
     }
+}
+
+/// Validates a computed energy delta.
+///
+/// The first sample has no previous counter value to diff against, so a missing total there is
+/// expected and reported as "no energy yet" (`Ok` with `None`) instead of an error (#191).
+fn check_energy_delta(has_baseline: bool, energy_values: CPUData) -> Result<CPUData, SensorError> {
+    if has_baseline && energy_values.total_energy.is_none() {
+        return Err(SensorError::ReadError("Failed to calculate energy".to_string()));
+    }
+    Ok(energy_values)
 }
 
 impl Sensor for WindowsCPUSensor {
@@ -302,5 +313,40 @@ impl MSR for AMDMSR {
             pp1: None,
             dram: None,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use common::types::{CPUData, EnergyUj};
+
+    use super::check_energy_delta;
+
+    fn cpu_data(total_energy: Option<EnergyUj>) -> CPUData {
+        CPUData {
+            total_energy,
+            pp0_energy: None,
+            pp1_energy: None,
+            dram_energy: None,
+            usage_percent: None,
+        }
+    }
+
+    #[test]
+    fn first_sample_without_baseline_is_not_an_error() {
+        let result = check_energy_delta(false, cpu_data(None));
+        assert!(result.is_ok_and(|data| data.total_energy.is_none()));
+    }
+
+    #[test]
+    fn missing_energy_after_baseline_is_an_error() {
+        assert!(check_energy_delta(true, cpu_data(None)).is_err());
+    }
+
+    #[test]
+    fn valid_energy_after_baseline_is_returned() {
+        let energy = Some(EnergyUj::from_u64(42));
+        let result = check_energy_delta(true, cpu_data(energy));
+        assert!(result.is_ok_and(|data| data.total_energy == energy));
     }
 }
