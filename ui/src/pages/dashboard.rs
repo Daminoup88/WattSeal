@@ -24,7 +24,7 @@ use crate::{
     themes::AppTheme,
     translations::{
         TranslatedDashboardTimeRange, all_time, current_power_consumption, electricity_bill, emissions,
-        format_emissions, format_energy, format_number, na, time_range_name, zero_carbon_intensity_warning,
+        format_emissions, format_energy, format_number, na, peak_power, time_range_name, zero_carbon_intensity_warning,
     },
     types::{AppLanguage, CarbonIntensity, DashboardTimeRange, ElectricityCost},
 };
@@ -38,6 +38,7 @@ impl DashboardPage {
         sensors: &'a HashMap<String, SensorState>,
         dashboard_time_range: &'a DashboardTimeRange,
         dashboard_energy_wh: Option<f64>,
+        dashboard_peak_power_w: Option<f64>,
         language: AppLanguage,
         carbon_intensity: CarbonIntensity,
         electricity_cost: ElectricityCost,
@@ -51,6 +52,7 @@ impl DashboardPage {
                 sensors,
                 dashboard_time_range,
                 dashboard_energy_wh,
+                dashboard_peak_power_w,
                 language,
                 carbon_intensity,
                 electricity_cost,
@@ -80,6 +82,7 @@ impl DashboardPage {
         sensors: &'a HashMap<String, SensorState>,
         dashboard_time_range: &'a DashboardTimeRange,
         dashboard_energy_wh: Option<f64>,
+        dashboard_peak_power_w: Option<f64>,
         language: AppLanguage,
         carbon_intensity: CarbonIntensity,
         electricity_cost: ElectricityCost,
@@ -195,6 +198,14 @@ impl DashboardPage {
                 bill_val,
                 electricity_cost.currency_symbol,
                 TextStyle::Primary,
+            ))
+            .push(metric_tile(
+                peak_power(language),
+                dashboard_peak_power_w
+                    .map(|watts| format_number(watts, 1, language))
+                    .unwrap_or_else(|| na(language).to_string()),
+                if dashboard_peak_power_w.is_some() { "W" } else { "" },
+                TextStyle::Secondary,
             ));
 
         let metrics = Row::new()
