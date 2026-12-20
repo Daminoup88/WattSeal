@@ -217,9 +217,9 @@ impl AppLanguage {
             AppLanguage::English,
             AppLanguage::French,
             AppLanguage::Chinese,
+            AppLanguage::Spanish,
             AppLanguage::PortugueseBrazil,
             AppLanguage::Russian,
-            AppLanguage::Spanish,
             AppLanguage::German,
             AppLanguage::Romanian,
         ]
