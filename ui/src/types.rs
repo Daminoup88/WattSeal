@@ -207,6 +207,7 @@ pub enum AppLanguage {
     Romanian,
     PortugueseBrazil,
     Russian,
+    Spanish,
 }
 
 impl AppLanguage {
@@ -218,6 +219,7 @@ impl AppLanguage {
             AppLanguage::Chinese,
             AppLanguage::PortugueseBrazil,
             AppLanguage::Russian,
+            AppLanguage::Spanish,
             AppLanguage::German,
             AppLanguage::Romanian,
         ]
@@ -233,6 +235,7 @@ impl AppLanguage {
             AppLanguage::Romanian => "RO",
             AppLanguage::PortugueseBrazil => "PT-BR",
             AppLanguage::Russian => "RU",
+            AppLanguage::Spanish => "ES",
         }
     }
 
@@ -247,6 +250,7 @@ impl AppLanguage {
             // "PT" comes from the OS locale (only the part before the "-" is read)
             "PT-BR" | "PT" => AppLanguage::PortugueseBrazil,
             "RU" => AppLanguage::Russian,
+            "ES" => AppLanguage::Spanish,
             _ => AppLanguage::English,
         }
     }
@@ -276,6 +280,7 @@ impl Display for AppLanguage {
             AppLanguage::Romanian => write!(f, "Română"),
             AppLanguage::PortugueseBrazil => write!(f, "Português (Brasil)"),
             AppLanguage::Russian => write!(f, "Русский"),
+            AppLanguage::Spanish => write!(f, "Español"),
         }
     }
 }
@@ -996,6 +1001,13 @@ impl Display for PsuEfficiency {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn spanish_os_locales_resolve_to_spanish() {
+        for locale in ["es", "es-ES", "es-MX", "es_AR", "es-419"] {
+            assert_eq!(AppLanguage::from_locale(locale), AppLanguage::Spanish, "{locale}");
+        }
+    }
 
     #[test]
     fn test_extract_country_code() {
