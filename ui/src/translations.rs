@@ -18,7 +18,8 @@ pub fn app_name(language: AppLanguage) -> &'static str {
         | AppLanguage::Chinese
         | AppLanguage::Romanian
         | AppLanguage::PortugueseBrazil
-        | AppLanguage::Russian => "WattSeal",
+        | AppLanguage::Russian
+        | AppLanguage::Spanish => "WattSeal",
     }
 }
 
@@ -33,12 +34,17 @@ pub fn page_dashboard(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Tablou de bord",
         AppLanguage::PortugueseBrazil => "Painel",
         AppLanguage::Russian => "Обзор",
+        AppLanguage::Spanish => "Panel",
     }
 }
 
 pub fn page_info(language: AppLanguage) -> &'static str {
     match language {
-        AppLanguage::English | AppLanguage::German | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => "Info",
+        AppLanguage::English
+        | AppLanguage::German
+        | AppLanguage::Romanian
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => "Info",
         AppLanguage::French => "Infos",
         AppLanguage::Chinese => "信息",
         AppLanguage::Russian => "Информация",
@@ -56,12 +62,13 @@ pub fn settings_title(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Setări",
         AppLanguage::PortugueseBrazil => "Configurações",
         AppLanguage::Russian => "Настройки",
+        AppLanguage::Spanish => "Configuración",
     }
 }
 
 pub fn settings_general(language: AppLanguage) -> &'static str {
     match language {
-        AppLanguage::English | AppLanguage::Romanian => "General",
+        AppLanguage::English | AppLanguage::Romanian | AppLanguage::Spanish => "General",
         AppLanguage::German => "Allgemein",
         AppLanguage::French => "Général",
         AppLanguage::Chinese => "常规",
@@ -77,7 +84,7 @@ pub fn settings_theme(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Thème",
         AppLanguage::Chinese => "主题",
         AppLanguage::Romanian => "Temă",
-        AppLanguage::PortugueseBrazil => "Tema",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Tema",
         AppLanguage::Russian => "Тема",
     }
 }
@@ -89,7 +96,7 @@ pub fn settings_language(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Langue",
         AppLanguage::Chinese => "语言",
         AppLanguage::Romanian => "Limbă",
-        AppLanguage::PortugueseBrazil => "Idioma",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Idioma",
         AppLanguage::Russian => "Язык",
     }
 }
@@ -103,6 +110,7 @@ pub fn settings_launch_on_startup(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Pornește la conectare",
         AppLanguage::PortugueseBrazil => "Iniciar com o sistema",
         AppLanguage::Russian => "Запускать при старте системы",
+        AppLanguage::Spanish => "Iniciar con el sistema",
     }
 }
 
@@ -115,6 +123,7 @@ pub fn settings_open_data_folder(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Deschide folderul de date",
         AppLanguage::PortugueseBrazil => "Abrir pasta de dados",
         AppLanguage::Russian => "Открыть папку с файлами",
+        AppLanguage::Spanish => "Abrir carpeta de datos",
     }
 }
 
@@ -127,6 +136,7 @@ pub fn settings_open_logs_folder(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Deschide folderul de jurnale",
         AppLanguage::PortugueseBrazil => "Abrir pasta de logs",
         AppLanguage::Russian => "Открыть папку с логами",
+        AppLanguage::Spanish => "Abrir carpeta de registros",
     }
 }
 
@@ -139,6 +149,7 @@ pub fn settings_open_data_and_logs_folder(language: AppLanguage) -> &'static str
         AppLanguage::Romanian => "Deschide folderul de date și jurnale",
         AppLanguage::PortugueseBrazil => "Abrir pasta de dados e logs",
         AppLanguage::Russian => "Открыть папку с файлами и логами",
+        AppLanguage::Spanish => "Abrir carpeta de datos y registros",
     }
 }
 
@@ -151,6 +162,7 @@ pub fn modal_close(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Închide",
         AppLanguage::PortugueseBrazil => "Fechar",
         AppLanguage::Russian => "Закрыть",
+        AppLanguage::Spanish => "Cerrar",
     }
 }
 
@@ -163,6 +175,7 @@ pub fn star_on_github(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Acordă o stea pe GitHub",
         AppLanguage::PortugueseBrazil => "Favoritar no GitHub",
         AppLanguage::Russian => "Поставить звезду на GitHub",
+        AppLanguage::Spanish => "Dar una estrella en GitHub",
     }
 }
 
@@ -175,6 +188,7 @@ pub fn report_issue(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Raportează o problemă",
         AppLanguage::PortugueseBrazil => "Informar um problema",
         AppLanguage::Russian => "Сообщить о проблеме",
+        AppLanguage::Spanish => "Reportar un problema",
     }
 }
 
@@ -189,6 +203,7 @@ pub fn current_power_consumption(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Consum curent",
         AppLanguage::PortugueseBrazil => "Consumo atual",
         AppLanguage::Russian => "Текущее энергопотребление",
+        AppLanguage::Spanish => "Consumo actual",
     }
 }
 
@@ -201,6 +216,7 @@ pub fn database_migrating_title(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Bază de date în pregătire",
         AppLanguage::PortugueseBrazil => "Preparando o banco de dados",
         AppLanguage::Russian => "Подготовка базы данных",
+        AppLanguage::Spanish => "Preparando la base de datos",
     }
 }
 
@@ -225,6 +241,9 @@ pub fn database_migrating_description(language: AppLanguage) -> &'static str {
         AppLanguage::Russian => {
             "WattSeal ожидает завершения миграции базы данных сборщиком. Повторная попытка каждую секунду…"
         }
+        AppLanguage::Spanish => {
+            "WattSeal está esperando a que el recolector termine de migrar la base de datos. Reintentando cada segundo…"
+        }
     }
 }
 
@@ -237,6 +256,7 @@ pub fn all_time(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "De la început",
         AppLanguage::PortugueseBrazil => "Todo o período",
         AppLanguage::Russian => "За всё время",
+        AppLanguage::Spanish => "Desde el inicio",
     }
 }
 
@@ -246,7 +266,8 @@ pub fn total(language: AppLanguage) -> &'static str {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => "Total",
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => "Total",
         AppLanguage::German => "Gesamt",
         AppLanguage::Russian => "Итого",
     }
@@ -261,6 +282,7 @@ pub fn emissions(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Emisii",
         AppLanguage::PortugueseBrazil => "Emissões",
         AppLanguage::Russian => "Выбросы",
+        AppLanguage::Spanish => "Emisiones",
     }
 }
 
@@ -273,6 +295,7 @@ pub fn zero_carbon_intensity_warning(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "\u{26a0} Alegeți o intensitate de carbon reală în setări! \u{26a0}",
         AppLanguage::PortugueseBrazil => "\u{26a0} Escolha uma intensidade de carbono real nas configurações! \u{26a0}",
         AppLanguage::Russian => "\u{26a0} Выберите фактическую интенсивность выбросов CO₂ в настройках! \u{26a0}",
+        AppLanguage::Spanish => "\u{26a0} ¡Elige una intensidad de carbono real en la configuración! \u{26a0}",
     }
 }
 
@@ -285,7 +308,8 @@ pub fn cpu(language: AppLanguage) -> &'static str {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => "CPU",
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => "CPU",
         AppLanguage::Russian => "CPU",
     }
 }
@@ -299,6 +323,7 @@ pub fn processor_information(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Informații procesor",
         AppLanguage::PortugueseBrazil => "Informações do processador",
         AppLanguage::Russian => "Информация о процессоре",
+        AppLanguage::Spanish => "Información del procesador",
     }
 }
 
@@ -308,7 +333,7 @@ pub fn model(language: AppLanguage) -> &'static str {
         AppLanguage::German => "Modell",
         AppLanguage::French => "Modèle",
         AppLanguage::Chinese => "型号",
-        AppLanguage::PortugueseBrazil => "Modelo",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Modelo",
         AppLanguage::Russian => "Модель",
     }
 }
@@ -320,7 +345,7 @@ pub fn cores(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Cœurs",
         AppLanguage::Chinese => "核心",
         AppLanguage::Romanian => "Nuclee",
-        AppLanguage::PortugueseBrazil => "Núcleos",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Núcleos",
         AppLanguage::Russian => "Ядра",
     }
 }
@@ -334,6 +359,7 @@ pub fn cores_and_threads(language: AppLanguage, physical: u16, logical: u16) -> 
         AppLanguage::Romanian => format!("{} nuclee / {} thread-uri", physical, logical),
         AppLanguage::PortugueseBrazil => format!("{} núcleos / {} threads", physical, logical),
         AppLanguage::Russian => format!("{} ядер / {} потоков", physical, logical),
+        AppLanguage::Spanish => format!("{} núcleos / {} hilos", physical, logical),
     }
 }
 
@@ -344,7 +370,8 @@ pub fn gpu(language: AppLanguage) -> &'static str {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => "GPU",
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => "GPU",
         AppLanguage::Russian => "GPU",
     }
 }
@@ -358,6 +385,7 @@ pub fn graphics_information(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Informații grafice",
         AppLanguage::PortugueseBrazil => "Informações gráficas",
         AppLanguage::Russian => "Информация о видеокарте",
+        AppLanguage::Spanish => "Información gráfica",
     }
 }
 
@@ -370,6 +398,7 @@ pub fn graphics_processor_n(language: AppLanguage, n: usize) -> String {
         AppLanguage::Romanian => format!("Procesor grafic {}", n),
         AppLanguage::PortugueseBrazil => format!("Processador gráfico {}", n),
         AppLanguage::Russian => format!("Графический процессор {}", n),
+        AppLanguage::Spanish => format!("Procesador gráfico {}", n),
     }
 }
 
@@ -382,6 +411,7 @@ pub fn memory(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Memorie",
         AppLanguage::PortugueseBrazil => "Memória",
         AppLanguage::Russian => "Память",
+        AppLanguage::Spanish => "Memoria",
     }
 }
 
@@ -394,6 +424,7 @@ pub fn ram_information(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Informații RAM",
         AppLanguage::PortugueseBrazil => "Informações da RAM",
         AppLanguage::Russian => "Информация об оперативной памяти",
+        AppLanguage::Spanish => "Información de la RAM",
     }
 }
 
@@ -406,12 +437,17 @@ pub fn total_memory(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Memorie Totală",
         AppLanguage::PortugueseBrazil => "Memória total",
         AppLanguage::Russian => "Общий объём памяти",
+        AppLanguage::Spanish => "Memoria total",
     }
 }
 
 pub fn swap(language: AppLanguage) -> &'static str {
     match language {
-        AppLanguage::English | AppLanguage::French | AppLanguage::Chinese | AppLanguage::Romanian => "Swap",
+        AppLanguage::English
+        | AppLanguage::French
+        | AppLanguage::Chinese
+        | AppLanguage::Romanian
+        | AppLanguage::Spanish => "Swap",
         AppLanguage::German => "Auslagerungsspeicher",
         AppLanguage::PortugueseBrazil => "Memória virtual",
         AppLanguage::Russian => "Подкачка",
@@ -425,7 +461,7 @@ pub fn system(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Système",
         AppLanguage::Chinese => "系统",
         AppLanguage::Romanian => "Sistem",
-        AppLanguage::PortugueseBrazil => "Sistema",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Sistema",
         AppLanguage::Russian => "Система",
     }
 }
@@ -439,6 +475,7 @@ pub fn os_information(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Informații Sistem de Operare",
         AppLanguage::PortugueseBrazil => "Informações do SO",
         AppLanguage::Russian => "Информация об ОС",
+        AppLanguage::Spanish => "Información del sistema operativo",
     }
 }
 
@@ -451,6 +488,7 @@ pub fn operating_system(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Sistem de operare",
         AppLanguage::PortugueseBrazil => "Sistema operacional",
         AppLanguage::Russian => "Операционная система",
+        AppLanguage::Spanish => "Sistema operativo",
     }
 }
 
@@ -463,6 +501,7 @@ pub fn hostname(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Nume de gazdă",
         AppLanguage::PortugueseBrazil => "Nome do computador",
         AppLanguage::Russian => "Имя компьютера",
+        AppLanguage::Spanish => "Nombre del equipo",
     }
 }
 
@@ -475,6 +514,7 @@ pub fn storage(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Stocare",
         AppLanguage::PortugueseBrazil => "Armazenamento",
         AppLanguage::Russian => "Хранилище",
+        AppLanguage::Spanish => "Almacenamiento",
     }
 }
 
@@ -487,6 +527,7 @@ pub fn disk_information(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Informații disc",
         AppLanguage::PortugueseBrazil => "Informações do disco",
         AppLanguage::Russian => "Информация о дисках",
+        AppLanguage::Spanish => "Información del disco",
     }
 }
 
@@ -497,7 +538,7 @@ pub fn disk(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Disque",
         AppLanguage::Chinese => "磁盘",
         AppLanguage::Romanian => "Disc",
-        AppLanguage::PortugueseBrazil => "Disco",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Disco",
         AppLanguage::Russian => "Диск",
     }
 }
@@ -509,7 +550,8 @@ pub fn disk_n(language: AppLanguage, n: usize) -> String {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => {
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => {
             format!("{} {}", disk(language), n)
         }
         AppLanguage::Russian => format!("{} {}", disk(language), n),
@@ -525,6 +567,7 @@ pub fn space(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Spațiu",
         AppLanguage::PortugueseBrazil => "Espaço",
         AppLanguage::Russian => "Место",
+        AppLanguage::Spanish => "Espacio",
     }
 }
 
@@ -537,6 +580,7 @@ pub fn network(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Rețea",
         AppLanguage::PortugueseBrazil => "Rede",
         AppLanguage::Russian => "Сеть",
+        AppLanguage::Spanish => "Red",
     }
 }
 
@@ -549,6 +593,7 @@ pub fn battery(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Baterie",
         AppLanguage::PortugueseBrazil => "Bateria",
         AppLanguage::Russian => "Батарея",
+        AppLanguage::Spanish => "Batería",
     }
 }
 
@@ -561,6 +606,7 @@ pub fn battery_status(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Stare Baterie",
         AppLanguage::PortugueseBrazil => "Status da bateria",
         AppLanguage::Russian => "Состояние батареи",
+        AppLanguage::Spanish => "Estado de la batería",
     }
 }
 
@@ -573,6 +619,7 @@ pub fn process(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Procese",
         AppLanguage::PortugueseBrazil => "Processos",
         AppLanguage::Russian => "Процессы",
+        AppLanguage::Spanish => "Procesos",
     }
 }
 
@@ -585,6 +632,7 @@ pub fn name(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Nume",
         AppLanguage::PortugueseBrazil => "Nome",
         AppLanguage::Russian => "Название",
+        AppLanguage::Spanish => "Nombre",
     }
 }
 
@@ -597,6 +645,7 @@ pub fn capacity(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Capacitate",
         AppLanguage::PortugueseBrazil => "Capacidade",
         AppLanguage::Russian => "Ёмкость",
+        AppLanguage::Spanish => "Capacidad",
     }
 }
 
@@ -606,7 +655,7 @@ pub fn capacity_wh_cycles(language: AppLanguage, cap_wh: f32, cycles: u32) -> St
         AppLanguage::English | AppLanguage::French | AppLanguage::Chinese => format!("{} Wh ({} cycles)", val, cycles),
         AppLanguage::German => format!("{} Wh ({} Ladezyklen)", val, cycles),
         AppLanguage::Romanian => format!("{} Wh ({} cicluri)", val, cycles),
-        AppLanguage::PortugueseBrazil => format!("{} Wh ({} ciclos)", val, cycles),
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => format!("{} Wh ({} ciclos)", val, cycles),
         AppLanguage::Russian => format!("{} Wh ({} циклов заряда)", val, cycles),
     }
 }
@@ -619,7 +668,8 @@ pub fn capacity_wh_only(language: AppLanguage, cap_wh: f32) -> String {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => {
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => {
             format!("{} Wh", val)
         }
         AppLanguage::Russian => format!("{} Wh", val),
@@ -631,7 +681,7 @@ pub fn na_with_cycles(language: AppLanguage, cycles: u32) -> String {
         AppLanguage::English | AppLanguage::French | AppLanguage::Chinese => format!("N/A ({} cycles)", cycles),
         AppLanguage::German => format!("N/A ({} Ladezyklen)", cycles),
         AppLanguage::Romanian => format!("N/A ({} cicluri)", cycles),
-        AppLanguage::PortugueseBrazil => format!("N/D ({} ciclos)", cycles),
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => format!("N/D ({} ciclos)", cycles),
         AppLanguage::Russian => format!("Н/Д ({} циклов)", cycles),
     }
 }
@@ -645,6 +695,7 @@ pub fn display(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Ecran",
         AppLanguage::PortugueseBrazil => "Tela",
         AppLanguage::Russian => "Дисплей",
+        AppLanguage::Spanish => "Pantalla",
     }
 }
 
@@ -657,6 +708,7 @@ pub fn screen_information(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Informații ecran",
         AppLanguage::PortugueseBrazil => "Informações da tela",
         AppLanguage::Russian => "Информация о дисплее",
+        AppLanguage::Spanish => "Información de la pantalla",
     }
 }
 
@@ -667,7 +719,7 @@ pub fn mode(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Mode",
         AppLanguage::Chinese => "模式",
         AppLanguage::Romanian => "Mod",
-        AppLanguage::PortugueseBrazil => "Modo",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Modo",
         AppLanguage::Russian => "Режим",
     }
 }
@@ -681,6 +733,7 @@ pub fn primary_display(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Ecran principal",
         AppLanguage::PortugueseBrazil => "Tela principal",
         AppLanguage::Russian => "Основной дисплей",
+        AppLanguage::Spanish => "Pantalla principal",
     }
 }
 
@@ -693,6 +746,7 @@ pub fn secondary_display(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Ecran secundar",
         AppLanguage::PortugueseBrazil => "Tela secundária",
         AppLanguage::Russian => "Дополнительный дисплей",
+        AppLanguage::Spanish => "Pantalla secundaria",
     }
 }
 
@@ -705,7 +759,7 @@ pub fn na(language: AppLanguage) -> &'static str {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian => "N/A",
-        AppLanguage::PortugueseBrazil => "N/D",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "N/D",
         AppLanguage::Russian => "Н/Д",
     }
 }
@@ -719,6 +773,7 @@ pub fn no_data_available(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Nu există date disponibile",
         AppLanguage::PortugueseBrazil => "Sem dados disponíveis",
         AppLanguage::Russian => "Нет доступных данных",
+        AppLanguage::Spanish => "No hay datos disponibles",
     }
 }
 
@@ -733,6 +788,7 @@ pub fn power_label(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Putere:",
         AppLanguage::PortugueseBrazil => "Potência:",
         AppLanguage::Russian => "Мощность:",
+        AppLanguage::Spanish => "Potencia:",
     }
 }
 
@@ -756,7 +812,7 @@ pub fn tooltip_value(language: AppLanguage, value_text: &str) -> String {
         AppLanguage::French => format!("Valeur : {}", value_text),
         AppLanguage::Chinese => format!("数值：{}", value_text),
         AppLanguage::Romanian => format!("Valoare: {}", value_text),
-        AppLanguage::PortugueseBrazil => format!("Valor: {}", value_text),
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => format!("Valor: {}", value_text),
         AppLanguage::Russian => format!("Значение: {}", value_text),
     }
 }
@@ -768,7 +824,7 @@ pub fn tooltip_time(language: AppLanguage, time_text: &str) -> String {
         AppLanguage::French => format!("Heure : {}", time_text),
         AppLanguage::Chinese => format!("时间：{}", time_text),
         AppLanguage::Romanian => format!("Timp: {}", time_text),
-        AppLanguage::PortugueseBrazil => format!("Hora: {}", time_text),
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => format!("Hora: {}", time_text),
         AppLanguage::Russian => format!("Время: {}", time_text),
     }
 }
@@ -783,6 +839,7 @@ pub fn application(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Aplicație",
         AppLanguage::PortugueseBrazil => "Aplicativo",
         AppLanguage::Russian => "Приложение",
+        AppLanguage::Spanish => "Aplicación",
     }
 }
 
@@ -795,6 +852,7 @@ pub fn power(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Putere",
         AppLanguage::PortugueseBrazil => "Potência",
         AppLanguage::Russian => "Мощность",
+        AppLanguage::Spanish => "Potencia",
     }
 }
 
@@ -807,6 +865,7 @@ pub fn energy(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Energie",
         AppLanguage::PortugueseBrazil => "Energia",
         AppLanguage::Russian => "Энергия",
+        AppLanguage::Spanish => "Energía",
     }
 }
 
@@ -831,7 +890,8 @@ pub fn ram(language: AppLanguage) -> &'static str {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => "RAM",
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => "RAM",
         AppLanguage::Russian => "RAM",
     }
 }
@@ -845,6 +905,7 @@ pub fn disk_read(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Citire disc",
         AppLanguage::PortugueseBrazil => "Leitura de disco",
         AppLanguage::Russian => "Чтение с диска",
+        AppLanguage::Spanish => "Lectura de disco",
     }
 }
 
@@ -857,6 +918,7 @@ pub fn disk_write(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Scriere disc",
         AppLanguage::PortugueseBrazil => "Gravação em disco",
         AppLanguage::Russian => "Запись на диск",
+        AppLanguage::Spanish => "Escritura de disco",
     }
 }
 
@@ -869,7 +931,7 @@ pub fn last_minute(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Dernière minute",
         AppLanguage::Chinese => "最近 1 分钟",
         AppLanguage::Romanian => "Ultimul minut",
-        AppLanguage::PortugueseBrazil => "Último minuto",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Último minuto",
         AppLanguage::Russian => "За последнюю минуту",
     }
 }
@@ -881,7 +943,7 @@ pub fn last_hour(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Dernière heure",
         AppLanguage::Chinese => "最近 1 小时",
         AppLanguage::Romanian => "Ultima oră",
-        AppLanguage::PortugueseBrazil => "Última hora",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Última hora",
         AppLanguage::Russian => "За последний час",
     }
 }
@@ -893,7 +955,7 @@ pub fn last_24_hours(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Dernières 24 heures",
         AppLanguage::Chinese => "最近 24 小时",
         AppLanguage::Romanian => "Ultimele 24 ore",
-        AppLanguage::PortugueseBrazil => "Últimas 24 horas",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Últimas 24 horas",
         AppLanguage::Russian => "За последние 24 часа",
     }
 }
@@ -905,7 +967,7 @@ pub fn last_week(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Dernière semaine",
         AppLanguage::Chinese => "最近 1 周",
         AppLanguage::Romanian => "Ultima săptămână",
-        AppLanguage::PortugueseBrazil => "Última semana",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Última semana",
         AppLanguage::Russian => "За последнюю неделю",
     }
 }
@@ -919,6 +981,7 @@ pub fn last_month(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Ultima lună",
         AppLanguage::PortugueseBrazil => "Último mês",
         AppLanguage::Russian => "За последний месяц",
+        AppLanguage::Spanish => "Último mes",
     }
 }
 
@@ -931,6 +994,7 @@ pub fn last_year(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Ultimul an",
         AppLanguage::PortugueseBrazil => "Último ano",
         AppLanguage::Russian => "За последний год",
+        AppLanguage::Spanish => "Último año",
     }
 }
 
@@ -956,6 +1020,7 @@ pub fn metric_power(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Putere",
         AppLanguage::PortugueseBrazil => "Potência",
         AppLanguage::Russian => "Мощность",
+        AppLanguage::Spanish => "Potencia",
     }
 }
 
@@ -970,7 +1035,7 @@ pub fn metric_usage(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Utilisation",
         AppLanguage::Chinese => "使用率",
         AppLanguage::Romanian => "Utilizare",
-        AppLanguage::PortugueseBrazil => "Uso",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Uso",
         AppLanguage::Russian => "Загрузка",
     }
 }
@@ -984,6 +1049,7 @@ pub fn metric_speed(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Viteză",
         AppLanguage::PortugueseBrazil => "Velocidade",
         AppLanguage::Russian => "Скорость",
+        AppLanguage::Spanish => "Velocidad",
     }
 }
 
@@ -1004,7 +1070,8 @@ pub fn label_usage(language: AppLanguage) -> &'static str {
         | AppLanguage::French
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => metric_usage(language),
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => metric_usage(language),
         AppLanguage::Russian => metric_usage(language),
     }
 }
@@ -1018,6 +1085,7 @@ pub fn label_read(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Citire",
         AppLanguage::PortugueseBrazil => "Leitura",
         AppLanguage::Russian => "Чтение",
+        AppLanguage::Spanish => "Lectura",
     }
 }
 
@@ -1030,6 +1098,7 @@ pub fn label_write(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Scriere",
         AppLanguage::PortugueseBrazil => "Gravação",
         AppLanguage::Russian => "Запись",
+        AppLanguage::Spanish => "Escritura",
     }
 }
 
@@ -1041,6 +1110,7 @@ pub fn label_download(language: AppLanguage) -> &'static str {
         AppLanguage::Chinese => "下载",
         AppLanguage::Romanian => "Descărcare",
         AppLanguage::Russian => "Скачивание",
+        AppLanguage::Spanish => "Descarga",
     }
 }
 
@@ -1052,6 +1122,7 @@ pub fn label_upload(language: AppLanguage) -> &'static str {
         AppLanguage::Chinese => "上传",
         AppLanguage::Romanian => "Încărcare",
         AppLanguage::Russian => "Отправка",
+        AppLanguage::Spanish => "Subida",
     }
 }
 
@@ -1072,6 +1143,7 @@ pub fn translate_label(language: AppLanguage, english_label: &str) -> &'static s
             AppLanguage::Romanian => "Necunoscut",
             AppLanguage::PortugueseBrazil => "Desconhecido",
             AppLanguage::Russian => "Неизвестно",
+            AppLanguage::Spanish => "Desconocido",
         },
     }
 }
@@ -1086,6 +1158,7 @@ pub fn sensor_name<'a>(language: AppLanguage, english_name: &'a str) -> &'a str 
             AppLanguage::Romanian => "Disc",
             AppLanguage::PortugueseBrazil => "Disco",
             AppLanguage::Russian => "Диск",
+            AppLanguage::Spanish => "Disco",
             _ => english_name,
         },
         "Network" => match language {
@@ -1095,6 +1168,7 @@ pub fn sensor_name<'a>(language: AppLanguage, english_name: &'a str) -> &'a str 
             AppLanguage::Romanian => "Rețea",
             AppLanguage::PortugueseBrazil => "Rede",
             AppLanguage::Russian => "Сеть",
+            AppLanguage::Spanish => "Red",
             _ => english_name,
         },
         "Processes" => match language {
@@ -1104,6 +1178,7 @@ pub fn sensor_name<'a>(language: AppLanguage, english_name: &'a str) -> &'a str 
             AppLanguage::Romanian => "Procese",
             AppLanguage::PortugueseBrazil => "Processos",
             AppLanguage::Russian => "Процессы",
+            AppLanguage::Spanish => "Procesos",
             _ => english_name,
         },
         "Total" => match language {
@@ -1131,6 +1206,7 @@ pub fn settings_electricity_cost(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Cost electricitate",
         AppLanguage::PortugueseBrazil => "Tarifa de energia",
         AppLanguage::Russian => "Стоимость электроэнергии",
+        AppLanguage::Spanish => "Precio de la electricidad",
     }
 }
 
@@ -1143,6 +1219,7 @@ pub fn kwh_cost_placeholder(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "ex: 0.20",
         AppLanguage::PortugueseBrazil => "ex.: 0.20",
         AppLanguage::Russian => "например, 0.20",
+        AppLanguage::Spanish => "p. ej. 0.20",
     }
 }
 
@@ -1155,6 +1232,7 @@ pub fn kwh_cost_invalid(language: AppLanguage, currency_symbol: &str) -> String 
         AppLanguage::Chinese => "请输入正数",
         AppLanguage::PortugueseBrazil => "Digite um número positivo",
         AppLanguage::Russian => "Введите положительное число",
+        AppLanguage::Spanish => "Escribe un número positivo",
     };
     return format!("{} ({}/kWh)", text, currency_symbol);
 }
@@ -1168,6 +1246,7 @@ pub fn setup_choose_electricity(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Selectați tariful dvs. de electricitate",
         AppLanguage::PortugueseBrazil => "Selecione a tarifa da sua energia elétrica",
         AppLanguage::Russian => "Укажите стоимость электроэнергии",
+        AppLanguage::Spanish => "Selecciona el precio de tu electricidad",
     }
 }
 
@@ -1180,6 +1259,7 @@ pub fn custom_kwh_cost_placeholder(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "ex: 0.25",
         AppLanguage::PortugueseBrazil => "ex.: 0.25",
         AppLanguage::Russian => "например, 0.25",
+        AppLanguage::Spanish => "p. ej. 0.25",
     }
 }
 
@@ -1192,6 +1272,7 @@ pub fn electricity_bill(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Factură estimată",
         AppLanguage::PortugueseBrazil => "Fatura estimada",
         AppLanguage::Russian => "Ориентировочная стоимость",
+        AppLanguage::Spanish => "Factura estimada",
     }
 }
 
@@ -1204,6 +1285,7 @@ pub fn settings_carbon_intensity(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Intensitate Carbon",
         AppLanguage::PortugueseBrazil => "Intensidade de carbono",
         AppLanguage::Russian => "Интенсивность выбросов CO₂",
+        AppLanguage::Spanish => "Intensidad de carbono",
     }
 }
 
@@ -1216,6 +1298,7 @@ pub fn setup_welcome_title(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Bine ați venit la WattSeal",
         AppLanguage::PortugueseBrazil => "Bem-vindo ao WattSeal",
         AppLanguage::Russian => "Добро пожаловать в WattSeal",
+        AppLanguage::Spanish => "Te damos la bienvenida a WattSeal",
     }
 }
 
@@ -1228,6 +1311,7 @@ pub fn setup_choose_language(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Alegeți limba",
         AppLanguage::PortugueseBrazil => "Escolha seu idioma",
         AppLanguage::Russian => "Выберите язык",
+        AppLanguage::Spanish => "Elige tu idioma",
     }
 }
 
@@ -1240,6 +1324,7 @@ pub fn setup_choose_carbon(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Selectați intensitatea de carbon a rețelei electrice",
         AppLanguage::PortugueseBrazil => "Selecione a intensidade de carbono da sua rede elétrica",
         AppLanguage::Russian => "Выберите интенсивность выбросов CO₂ для вашей электросети",
+        AppLanguage::Spanish => "Selecciona la intensidad de carbono de tu red eléctrica",
     }
 }
 
@@ -1250,7 +1335,7 @@ pub fn setup_confirm(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Confirmer",
         AppLanguage::Chinese => "确认",
         AppLanguage::Romanian => "Confirmați",
-        AppLanguage::PortugueseBrazil => "Confirmar",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Confirmar",
         AppLanguage::Russian => "Подтвердить",
     }
 }
@@ -1264,6 +1349,7 @@ pub fn custom_carbon_placeholder(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "ex: 300",
         AppLanguage::PortugueseBrazil => "ex.: 300",
         AppLanguage::Russian => "например, 300",
+        AppLanguage::Spanish => "p. ej. 300",
     }
 }
 
@@ -1276,6 +1362,7 @@ pub fn custom_carbon_invalid(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Introduceți un număr pozitiv (g CO₂/kWh)",
         AppLanguage::PortugueseBrazil => "Digite um número positivo (g CO₂/kWh)",
         AppLanguage::Russian => "Введите положительное число (г CO₂/кВт·ч)",
+        AppLanguage::Spanish => "Escribe un número positivo (g CO₂/kWh)",
     }
 }
 
@@ -1288,6 +1375,7 @@ pub fn settings_psu_efficiency(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Eficiență sursă alimentare",
         AppLanguage::PortugueseBrazil => "Eficiência da fonte",
         AppLanguage::Russian => "Эффективность блока питания",
+        AppLanguage::Spanish => "Eficiencia de la fuente de alimentación",
     }
 }
 
@@ -1300,6 +1388,7 @@ pub fn setup_choose_psu_efficiency(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Selectați clasa de eficiență a sursei de alimentare (opțional)",
         AppLanguage::PortugueseBrazil => "Selecione a classe de eficiência da sua fonte (opcional)",
         AppLanguage::Russian => "Выберите класс эффективности блока питания (необязательно)",
+        AppLanguage::Spanish => "Selecciona la clase de eficiencia de tu fuente de alimentación (opcional)",
     }
 }
 
@@ -1312,6 +1401,7 @@ pub fn custom_psu_efficiency_placeholder(language: AppLanguage) -> &'static str 
         AppLanguage::Romanian => "ex: η = 0.87",
         AppLanguage::PortugueseBrazil => "ex.: η = 0.87",
         AppLanguage::Russian => "например, η = 0.87",
+        AppLanguage::Spanish => "p. ej. η = 0.87",
     }
 }
 
@@ -1324,6 +1414,7 @@ pub fn custom_psu_efficiency_invalid(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Introduceți η între 0.01 și 1.0",
         AppLanguage::PortugueseBrazil => "Digite η entre 0.01 e 1.0",
         AppLanguage::Russian => "Введите η от 0.01 до 1.0",
+        AppLanguage::Spanish => "Escribe η entre 0.01 y 1.0",
     }
 }
 
@@ -1338,6 +1429,7 @@ pub fn info_modal_current_power(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Putere actuală",
         AppLanguage::PortugueseBrazil => "Potência atual",
         AppLanguage::Russian => "Текущая мощность",
+        AppLanguage::Spanish => "Potencia actual",
     }
 }
 
@@ -1350,6 +1442,7 @@ pub fn info_modal_all_time_power(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Energie totală",
         AppLanguage::PortugueseBrazil => "Energia acumulada",
         AppLanguage::Russian => "Энергия за всё время",
+        AppLanguage::Spanish => "Energía total",
     }
 }
 
@@ -1362,6 +1455,7 @@ pub fn info_modal_current_top_consumer(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Cel mai mare consumator actual",
         AppLanguage::PortugueseBrazil => "Maior consumidor atual",
         AppLanguage::Russian => "Самый энергоёмкий компонент сейчас",
+        AppLanguage::Spanish => "Mayor consumidor actual",
     }
 }
 
@@ -1374,6 +1468,7 @@ pub fn info_modal_all_time_top_consumer(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Cel mai mare consumator total",
         AppLanguage::PortugueseBrazil => "Maior consumidor acumulado",
         AppLanguage::Russian => "Самый энергоёмкий компонент за всё время",
+        AppLanguage::Spanish => "Mayor consumidor histórico",
     }
 }
 
@@ -1386,6 +1481,7 @@ pub fn info_modal_top_process(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Cel mai intensiv proces",
         AppLanguage::PortugueseBrazil => "Processo que mais consome",
         AppLanguage::Russian => "Процесс с наибольшим потреблением",
+        AppLanguage::Spanish => "Proceso principal",
     }
 }
 
@@ -1398,6 +1494,7 @@ pub fn info_modal_coming_soon(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "În curând",
         AppLanguage::PortugueseBrazil => "Em breve",
         AppLanguage::Russian => "Скоро",
+        AppLanguage::Spanish => "Próximamente",
     }
 }
 
@@ -1429,11 +1526,14 @@ pub fn info_modal_title(language: AppLanguage, key: &str) -> String {
                 AppLanguage::Romanian => "Emisii de carbon".to_string(),
                 AppLanguage::PortugueseBrazil => "Emissões de carbono".to_string(),
                 AppLanguage::Russian => "Выбросы CO₂".to_string(),
+                AppLanguage::Spanish => "Emisiones de carbono".to_string(),
             },
             _ => match language {
-                AppLanguage::English | AppLanguage::German | AppLanguage::French | AppLanguage::Romanian => {
-                    "Info".to_string()
-                }
+                AppLanguage::English
+                | AppLanguage::German
+                | AppLanguage::French
+                | AppLanguage::Romanian
+                | AppLanguage::Spanish => "Info".to_string(),
                 AppLanguage::Chinese => "信息".to_string(),
                 AppLanguage::PortugueseBrazil => "Informações".to_string(),
                 AppLanguage::Russian => "Информация".to_string(),
@@ -1502,6 +1602,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                  \u{2022} Ресурсоёмкие задачи (компиляция, кодирование) повышают нагрузку\n\
                  \u{2022} Повышенное напряжение (разгон) увеличивает энергопотребление"
             }
+            AppLanguage::Spanish => {
+                "La CPU (unidad central de procesamiento) es el cerebro de tu equipo. \
+                 Ejecuta todas las instrucciones y cálculos.\n\n\
+                 Principales factores de consumo:\n\
+                 \u{2022} Las frecuencias de reloj más altas aumentan el consumo\n\
+                 \u{2022} Más núcleos activos = más consumo\n\
+                 \u{2022} Las tareas intensivas (compilación, codificación) disparan el uso\n\
+                 \u{2022} Los voltajes más altos (overclocking) elevan el consumo"
+            }
         };
     } else if key == GPUData::table_name_static() {
         return match language {
@@ -1561,6 +1670,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                  \u{2022} Кодирование и декодирование видео\n\
                  \u{2022} Задачи искусственного интеллекта и машинного обучения\n\
                  \u{2022} Высокая загрузка видеопамяти (VRAM) и пропускной способности памяти"
+            }
+            AppLanguage::Spanish => {
+                "La GPU (unidad de procesamiento gráfico) se encarga del renderizado de gráficos y \
+                 de los cálculos en paralelo.\n\n\
+                 Principales factores de consumo:\n\
+                 \u{2022} Renderizado 3D y videojuegos\n\
+                 \u{2022} Codificación / decodificación de video\n\
+                 \u{2022} Cargas de trabajo de IA y aprendizaje automático\n\
+                 \u{2022} Uso elevado de VRAM y del ancho de banda de memoria"
             }
         };
     } else if key == RamData::table_name_static() {
@@ -1624,6 +1742,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                  \u{2022} Частые операции чтения и записи\n\n\
                  Оперативная память потребляет энергию всё время, пока компьютер включён, даже в режиме простоя."
             }
+            AppLanguage::Spanish => {
+                "La RAM (memoria de acceso aleatorio) ofrece almacenamiento temporal rápido para los \
+                 programas en ejecución y los datos activos.\n\n\
+                 Principales factores de consumo:\n\
+                 \u{2022} Frecuencias de memoria más altas (MHz)\n\
+                 \u{2022} Más módulos de memoria activos\n\
+                 \u{2022} Operaciones frecuentes de lectura/escritura\n\n\
+                 En general, la RAM consume energía mientras el sistema esté encendido, incluso en reposo."
+            }
         };
     } else if key == DiskData::table_name_static() {
         return match language {
@@ -1682,6 +1809,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                  \u{2022} Вращение магнитных пластин (HDD)\n\
                  \u{2022} Операции записи в память NAND (SSD)\n\
                  \u{2022} Поиск данных и индексация на накопителе"
+            }
+            AppLanguage::Spanish => {
+                "Las unidades de almacenamiento (SSD / HDD) guardan de forma permanente tus \
+                 archivos y el sistema.\n\n\
+                 Principales factores de consumo:\n\
+                 \u{2022} Operaciones sostenidas de lectura/escritura\n\
+                 \u{2022} Platos giratorios (HDD)\n\
+                 \u{2022} Operaciones de escritura NAND (SSD)\n\
+                 \u{2022} Búsqueda e indexación en la unidad"
             }
         };
     } else if key == NetworkData::table_name_static() {
@@ -1752,6 +1888,16 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                  \u{2022} Bluetooth и беспроводная периферия\n\n\
                  Примечание: использование интернета также приводит к косвенным выбросам из-за сетевой инфраструктуры и удалённых серверов (28–63 г CO₂/ГБ). Эти выбросы не входят в измерения WattSeal для вашего ПК."
             }
+            AppLanguage::Spanish => {
+                "Las interfaces de red gestionan la transmisión de datos entre tu equipo \
+                 y otros dispositivos o internet.\n\n\
+                 Principales factores de consumo:\n\
+                 \u{2022} Alto volumen de transferencia de datos\n\
+                 \u{2022} Transmisión por radio Wi-Fi\n\
+                 \u{2022} Conexiones de red activas\n\
+                 \u{2022} Bluetooth y periféricos inalámbricos\n\n\
+                 Nota: el uso de internet genera emisiones indirectas de la infraestructura de red y de los servidores remotos (28\u{2013}63 g CO₂/GB), que no se incluyen en las mediciones de WattSeal para tu equipo."
+            }
         };
     } else if key == ProcessData::table_name_static() {
         return match language {
@@ -1795,6 +1941,11 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                  Потребляемая мощность оценивается на основе использования CPU и GPU (компонентов с наибольшим переменным энергопотреблением) каждым процессом.\n\
                  Фоновые процессы и службы также учитываются в общем энергопотреблении."
             }
+            AppLanguage::Spanish => {
+                "Muestra qué aplicaciones consumen más energía en tu sistema.\n\n\
+                 La potencia se estima a partir del uso de CPU y GPU (el consumo más variable) de cada proceso.\n\
+                 Los procesos y servicios en segundo plano también contribuyen al consumo total."
+            }
         };
     } else if key == TotalData::table_name_static() {
         return match language {
@@ -1834,6 +1985,12 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
             AppLanguage::Russian => {
                 "Показывает суммарную потребляемую мощность всей системы.\n\n\
                  Это сумма энергопотребления всех аппаратных компонентов (CPU, GPU, RAM, дисков и сети). Понимание того, какой компонент потребляет больше всего энергии, помогает оптимизировать энергопотребление."
+            }
+            AppLanguage::Spanish => {
+                "Muestra el consumo total de energía de todo tu sistema.\n\n\
+                 Es la suma de todos los componentes de hardware (CPU, GPU, RAM, disco, \
+                 red). Saber qué componente consume más ayuda a \
+                 optimizar el uso de la energía."
             }
         };
     } else if key == "carbon_emissions" {
@@ -1903,6 +2060,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                  \u{2022} Выбросы при утилизации оборудования и электронных отходов (значительно различаются; в том числе из-за попадания токсичных веществ на свалки)\n\n\
                  Примечание: цифровые технологии также потребляют много воды для охлаждения центров обработки данных (около 1,9 л/кВт·ч) и добычи минералов, особенно в регионах с дефицитом воды."
             }
+            AppLanguage::Spanish => {
+                "Estas emisiones reflejan solo el CO₂ generado por la electricidad \
+                 que consume tu equipo mientras está en funcionamiento.\n\n\
+                 Para estimar tu huella de carbono completa, también deberías sumar:\n\
+                 \u{2022} Emisiones de fabricación y transporte (~250\u{2013}500 kg CO₂eq, una sola vez); suma más para equipos para videojuegos, monitores adicionales y periféricos\n\
+                 \u{2022} Emisiones de la infraestructura de red (28\u{2013}63 g CO₂/GB), que aumentan con el auge de la IA\n\
+                 \u{2022} Emisiones por el desecho del hardware y los residuos electrónicos (muy variables; filtración de materiales tóxicos en vertederos)\n\n\
+                 Nota: la tecnología digital también consume mucha agua para refrigerar los centros de datos (alrededor de 1,9 L/kWh) y para la extracción de minerales, sobre todo en regiones con estrés hídrico."
+            }
         };
     } else {
         return match key {
@@ -1969,6 +2135,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                      \u{2022} Настройки плана электропитания влияют на все компоненты\n\n\
                      Снизить энергопотребление можно, отключив ненужные программы автозапуска и фоновые процессы на панели задач (погода, новости и т. п.), а также используя режимы энергосбережения."
                 }
+                AppLanguage::Spanish => {
+                    "Tu sistema operativo gestiona todos los recursos de hardware y el software \
+                     en ejecución.\n\n\
+                     Impacto en el consumo:\n\
+                     \u{2022} Servicios en segundo plano y tareas programadas\n\
+                     \u{2022} Indexación y actualizaciones del sistema\n\
+                     \u{2022} La configuración del plan de energía afecta a todos los componentes\n\n\
+                     Puedes optimizarlo desactivando los programas de inicio innecesarios y los procesos en segundo plano de la barra de tareas (clima, noticias...), y usando los modos de ahorro de energía."
+                }
             },
             "battery" => match language {
                 AppLanguage::English => {
@@ -2028,6 +2203,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                      \u{2022} При работе от батареи часто включаются режимы энергосбережения\n\
                      \u{2022} Быстрая зарядка выделяет больше тепла и потребляет больше энергии"
                 }
+                AppLanguage::Spanish => {
+                    "La batería almacena energía para el uso portátil e influye en cómo se \
+                     gestiona la energía.\n\n\
+                     Datos clave:\n\
+                     \u{2022} El número de ciclos refleja la salud y el desgaste de la batería\n\
+                     \u{2022} La capacidad de diseño disminuye con el tiempo\n\
+                     \u{2022} Funcionar con batería suele activar los modos de ahorro de energía\n\
+                     \u{2022} La carga rápida genera más calor y consume más energía"
+                }
             },
             "display" => match language {
                 AppLanguage::English => {
@@ -2083,6 +2267,14 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                      \u{2022} Более высокая частота обновления (Гц)\n\
                      \u{2022} Более высокое разрешение\n\
                      \u{2022} HDR и широкий цветовой охват"
+                }
+                AppLanguage::Spanish => {
+                    "Las pantallas son un gran consumidor de energía, sobre todo con el brillo alto.\n\n\
+                     Principales factores de consumo:\n\
+                     \u{2022} Brillo de la pantalla (el factor más importante)\n\
+                     \u{2022} Frecuencias de actualización más altas (Hz)\n\
+                     \u{2022} Resoluciones más altas\n\
+                     \u{2022} HDR y gama de colores amplia"
                 }
             },
             "storage" => match language {
@@ -2141,6 +2333,15 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                      \u{2022} Операции записи в память NAND (SSD)\n\
                      \u{2022} Поиск данных и индексация на диске"
                 }
+                AppLanguage::Spanish => {
+                    "Las unidades de almacenamiento (SSD / HDD) guardan de forma permanente tus \
+                     archivos y el sistema.\n\n\
+                     Principales factores de consumo:\n\
+                     \u{2022} Operaciones sostenidas de lectura/escritura\n\
+                     \u{2022} Platos giratorios (HDD)\n\
+                     \u{2022} Operaciones de escritura NAND (SSD)\n\
+                     \u{2022} Búsqueda e indexación en la unidad"
+                }
             },
             _ => match language {
                 AppLanguage::English => "No additional information available for this component.",
@@ -2150,6 +2351,7 @@ pub fn info_modal_description(language: AppLanguage, key: &str) -> &'static str 
                 AppLanguage::Romanian => "Nu sunt disponibile informații suplimentare pentru această componentă.",
                 AppLanguage::PortugueseBrazil => "Nenhuma informação adicional disponível para este componente.",
                 AppLanguage::Russian => "Для этого компонента нет дополнительной информации.",
+                AppLanguage::Spanish => "No hay información adicional disponible para este componente.",
             },
         };
     }
@@ -2165,6 +2367,7 @@ pub fn carbon_info_measured(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Măsurat de WattSeal",
         AppLanguage::PortugueseBrazil => "Medido pelo WattSeal",
         AppLanguage::Russian => "Измерено WattSeal",
+        AppLanguage::Spanish => "Medido por WattSeal",
     }
 }
 
@@ -2178,6 +2381,7 @@ pub fn carbon_info_base(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Estimare de bază (fabricare + transport)",
         AppLanguage::PortugueseBrazil => "Base estimada (fabricação + transporte)",
         AppLanguage::Russian => "Базовая оценка (производство и транспортировка)",
+        AppLanguage::Spanish => "Base estimada (fabricación + transporte)",
     }
 }
 
@@ -2191,6 +2395,7 @@ pub fn carbon_info_annual(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Estimare anuală (utilizare rețea)",
         AppLanguage::PortugueseBrazil => "Estimativa anual (uso de rede)",
         AppLanguage::Russian => "Годовая оценка (использование сети)",
+        AppLanguage::Spanish => "Anual estimado (uso de red)",
     }
 }
 
@@ -2204,6 +2409,7 @@ pub fn carbon_info_all_time(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Total estimat (toate sursele)",
         AppLanguage::PortugueseBrazil => "Total estimado de todo o período",
         AppLanguage::Russian => "Оценка за всё время",
+        AppLanguage::Spanish => "Total histórico estimado",
     }
 }
 
@@ -2216,7 +2422,8 @@ pub fn process_limit_name(language: AppLanguage, limit: ProcessLimit) -> &'stati
             | AppLanguage::German
             | AppLanguage::French
             | AppLanguage::Romanian
-            | AppLanguage::PortugueseBrazil => "Top 5",
+            | AppLanguage::PortugueseBrazil
+            | AppLanguage::Spanish => "Top 5",
             AppLanguage::Chinese => "前 5",
             AppLanguage::Russian => "Топ-5",
         },
@@ -2225,7 +2432,8 @@ pub fn process_limit_name(language: AppLanguage, limit: ProcessLimit) -> &'stati
             | AppLanguage::German
             | AppLanguage::French
             | AppLanguage::Romanian
-            | AppLanguage::PortugueseBrazil => "Top 10",
+            | AppLanguage::PortugueseBrazil
+            | AppLanguage::Spanish => "Top 10",
             AppLanguage::Chinese => "前 10",
             AppLanguage::Russian => "Топ-10",
         },
@@ -2352,6 +2560,7 @@ pub fn settings_close_behavior(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "La închidere",
         AppLanguage::PortugueseBrazil => "Ao fechar",
         AppLanguage::Russian => "При закрытии",
+        AppLanguage::Spanish => "Al cerrar",
     }
 }
 
@@ -2364,6 +2573,7 @@ pub fn close_remember_choice(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Reține alegerea mea",
         AppLanguage::PortugueseBrazil => "Lembrar minha escolha",
         AppLanguage::Russian => "Запомнить мой выбор",
+        AppLanguage::Spanish => "Recordar mi elección",
     }
 }
 
@@ -2398,6 +2608,7 @@ impl std::fmt::Display for TranslatedCloseBehavior {
                 AppLanguage::Romanian => "Întreabă de fiecare dată",
                 AppLanguage::PortugueseBrazil => "Perguntar sempre",
                 AppLanguage::Russian => "Спрашивать каждый раз",
+                AppLanguage::Spanish => "Preguntar cada vez",
             },
             common::CloseBehavior::WindowOnly => close_ui_only(self.language),
             common::CloseBehavior::Everything => close_everything(self.language),
@@ -2415,6 +2626,7 @@ pub fn close_dialog_title(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Închide WattSeal",
         AppLanguage::PortugueseBrazil => "Fechar o WattSeal",
         AppLanguage::Russian => "Закрыть WattSeal",
+        AppLanguage::Spanish => "Cerrar WattSeal",
     }
 }
 
@@ -2429,6 +2641,7 @@ pub fn close_dialog_description(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Doriți să închideți doar fereastra sau și să opriți colectorul de fundal?",
         AppLanguage::PortugueseBrazil => "Deseja fechar somente a janela ou também parar o coletor em segundo plano?",
         AppLanguage::Russian => "Закрыть только окно или также остановить фоновый сбор данных?",
+        AppLanguage::Spanish => "¿Quieres cerrar solo la ventana o también detener el recolector en segundo plano?",
     }
 }
 
@@ -2441,6 +2654,7 @@ pub fn close_ui_only(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Închide doar fereastra",
         AppLanguage::PortugueseBrazil => "Fechar somente a janela",
         AppLanguage::Russian => "Закрыть только окно",
+        AppLanguage::Spanish => "Cerrar solo la ventana",
     }
 }
 
@@ -2453,6 +2667,7 @@ pub fn close_everything(language: AppLanguage) -> &'static str {
         AppLanguage::Romanian => "Închide tot",
         AppLanguage::PortugueseBrazil => "Fechar tudo",
         AppLanguage::Russian => "Полностью закрыть приложение",
+        AppLanguage::Spanish => "Cerrar todo",
     }
 }
 
@@ -2466,6 +2681,7 @@ pub fn theme_name(language: AppLanguage, theme: AppTheme) -> &'static str {
             AppLanguage::French => "Chasse",
             AppLanguage::Chinese => "捕猎",
             AppLanguage::Russian => "Охота",
+            AppLanguage::Spanish => "Caza",
         },
         AppTheme::OceanLight => match language {
             AppLanguage::English | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => "Swimming",
@@ -2473,6 +2689,7 @@ pub fn theme_name(language: AppLanguage, theme: AppTheme) -> &'static str {
             AppLanguage::French => "Baignade",
             AppLanguage::Chinese => "畅游",
             AppLanguage::Russian => "Плавание",
+            AppLanguage::Spanish => "Nado",
         },
         AppTheme::EcoEnergy => match language {
             AppLanguage::English | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => "Sleeping",
@@ -2480,6 +2697,7 @@ pub fn theme_name(language: AppLanguage, theme: AppTheme) -> &'static str {
             AppLanguage::French => "Dodo",
             AppLanguage::Chinese => "酣睡",
             AppLanguage::Russian => "Сон",
+            AppLanguage::Spanish => "Siesta",
         },
         AppTheme::EcoEnergyLight => match language {
             AppLanguage::English | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => "Splashing",
@@ -2487,6 +2705,7 @@ pub fn theme_name(language: AppLanguage, theme: AppTheme) -> &'static str {
             AppLanguage::French => "Bataille d'eau",
             AppLanguage::Chinese => "戏水",
             AppLanguage::Russian => "Игры в воде",
+            AppLanguage::Spanish => "Chapoteo",
         },
         AppTheme::GeothermalCore => match language {
             AppLanguage::English | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => "Sunbathing",
@@ -2494,6 +2713,7 @@ pub fn theme_name(language: AppLanguage, theme: AppTheme) -> &'static str {
             AppLanguage::French => "Bronzette",
             AppLanguage::Chinese => "晒日",
             AppLanguage::Russian => "Загар",
+            AppLanguage::Spanish => "Tomando el sol",
         },
         AppTheme::SolarUmbra => match language {
             AppLanguage::English | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => "Lounging",
@@ -2501,6 +2721,7 @@ pub fn theme_name(language: AppLanguage, theme: AppTheme) -> &'static str {
             AppLanguage::French => "Détente",
             AppLanguage::Chinese => "小憩",
             AppLanguage::Russian => "Отдых",
+            AppLanguage::Spanish => "Descanso",
         },
     }
 }
@@ -2514,6 +2735,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "法国",
             AppLanguage::PortugueseBrazil => "França",
             AppLanguage::Russian => "Франция",
+            AppLanguage::Spanish => "Francia",
         },
         CountryKey::Germany => match language {
             AppLanguage::English => "Germany",
@@ -2523,6 +2745,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "德国",
             AppLanguage::PortugueseBrazil => "Alemanha",
             AppLanguage::Russian => "Германия",
+            AppLanguage::Spanish => "Alemania",
         },
         CountryKey::Spain => match language {
             AppLanguage::English => "Spain",
@@ -2532,12 +2755,13 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "西班牙",
             AppLanguage::PortugueseBrazil => "Espanha",
             AppLanguage::Russian => "Испания",
+            AppLanguage::Spanish => "España",
         },
         CountryKey::Italy => match language {
             AppLanguage::English => "Italy",
             AppLanguage::German => "Italien",
             AppLanguage::French => "Italie",
-            AppLanguage::Romanian => "Italia",
+            AppLanguage::Romanian | AppLanguage::Spanish => "Italia",
             AppLanguage::Chinese => "意大利",
             AppLanguage::PortugueseBrazil => "Itália",
             AppLanguage::Russian => "Италия",
@@ -2550,6 +2774,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "荷兰",
             AppLanguage::PortugueseBrazil => "Holanda",
             AppLanguage::Russian => "Нидерланды",
+            AppLanguage::Spanish => "Países Bajos",
         },
         CountryKey::Switzerland => match language {
             AppLanguage::English => "Switzerland",
@@ -2559,6 +2784,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "瑞士",
             AppLanguage::PortugueseBrazil => "Suíça",
             AppLanguage::Russian => "Швейцария",
+            AppLanguage::Spanish => "Suiza",
         },
         CountryKey::Belgium => match language {
             AppLanguage::English => "Belgium",
@@ -2566,13 +2792,15 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::French => "Belgique",
             AppLanguage::Romanian => "Belgia",
             AppLanguage::Chinese => "比利时",
-            AppLanguage::PortugueseBrazil => "Bélgica",
+            AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Bélgica",
             AppLanguage::Russian => "Бельгия",
         },
         CountryKey::Portugal => match language {
-            AppLanguage::English | AppLanguage::German | AppLanguage::French | AppLanguage::PortugueseBrazil => {
-                "Portugal"
-            }
+            AppLanguage::English
+            | AppLanguage::German
+            | AppLanguage::French
+            | AppLanguage::PortugueseBrazil
+            | AppLanguage::Spanish => "Portugal",
             AppLanguage::Romanian => "Portugalia",
             AppLanguage::Chinese => "葡萄牙",
             AppLanguage::Russian => "Португалия",
@@ -2583,7 +2811,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::French => "Brésil",
             AppLanguage::Romanian => "Brazilia",
             AppLanguage::Chinese => "巴西",
-            AppLanguage::PortugueseBrazil => "Brasil",
+            AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Brasil",
             AppLanguage::Russian => "Бразилия",
         },
         CountryKey::UK => match language {
@@ -2592,7 +2820,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::French => "Royaume-Uni",
             AppLanguage::Romanian => "Regatul Unit",
             AppLanguage::Chinese => "英国",
-            AppLanguage::PortugueseBrazil => "Reino Unido",
+            AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Reino Unido",
             AppLanguage::Russian => "Великобритания",
         },
         CountryKey::USA => match language {
@@ -2603,17 +2831,20 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "美国（平均）",
             AppLanguage::PortugueseBrazil => "Estados Unidos (média)",
             AppLanguage::Russian => "США (среднее значение)",
+            AppLanguage::Spanish => "EE. UU. (promedio)",
         },
         CountryKey::China => match language {
-            AppLanguage::English | AppLanguage::German | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => {
-                "China"
-            }
+            AppLanguage::English
+            | AppLanguage::German
+            | AppLanguage::Romanian
+            | AppLanguage::PortugueseBrazil
+            | AppLanguage::Spanish => "China",
             AppLanguage::French => "Chine",
             AppLanguage::Chinese => "中国",
             AppLanguage::Russian => "Китай",
         },
         CountryKey::India => match language {
-            AppLanguage::English | AppLanguage::Romanian => "India",
+            AppLanguage::English | AppLanguage::Romanian | AppLanguage::Spanish => "India",
             AppLanguage::German => "Indien",
             AppLanguage::French => "Inde",
             AppLanguage::Chinese => "印度",
@@ -2621,7 +2852,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Russian => "Индия",
         },
         CountryKey::Indonesia => match language {
-            AppLanguage::English => "Indonesia",
+            AppLanguage::English | AppLanguage::Spanish => "Indonesia",
             AppLanguage::German => "Indonesien",
             AppLanguage::French => "Indonésie",
             AppLanguage::Romanian => "Indonezia",
@@ -2634,11 +2865,11 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::German => "Philippinen",
             AppLanguage::Romanian => "Filipine",
             AppLanguage::Chinese => "菲律宾",
-            AppLanguage::PortugueseBrazil => "Filipinas",
+            AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Filipinas",
             AppLanguage::Russian => "Филиппины",
         },
         CountryKey::Australia => match language {
-            AppLanguage::English | AppLanguage::Romanian => "Australia",
+            AppLanguage::English | AppLanguage::Romanian | AppLanguage::Spanish => "Australia",
             AppLanguage::German => "Australien",
             AppLanguage::French => "Australie",
             AppLanguage::Chinese => "澳大利亚",
@@ -2653,12 +2884,13 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "瑞典",
             AppLanguage::PortugueseBrazil => "Suécia",
             AppLanguage::Russian => "Швеция",
+            AppLanguage::Spanish => "Suecia",
         },
         CountryKey::Poland => match language {
             AppLanguage::English => "Poland",
             AppLanguage::German => "Polen",
             AppLanguage::French => "Pologne",
-            AppLanguage::Romanian => "Polonia",
+            AppLanguage::Romanian | AppLanguage::Spanish => "Polonia",
             AppLanguage::Chinese => "波兰",
             AppLanguage::PortugueseBrazil => "Polônia",
             AppLanguage::Russian => "Польша",
@@ -2671,6 +2903,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "罗马尼亚",
             AppLanguage::PortugueseBrazil => "Romênia",
             AppLanguage::Russian => "Румыния",
+            AppLanguage::Spanish => "Rumania",
         },
         CountryKey::Iceland => match language {
             AppLanguage::English => "Iceland",
@@ -2680,9 +2913,10 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "冰岛",
             AppLanguage::PortugueseBrazil => "Islândia",
             AppLanguage::Russian => "Исландия",
+            AppLanguage::Spanish => "Islandia",
         },
         CountryKey::Georgia => match language {
-            AppLanguage::English | AppLanguage::Romanian => "Georgia",
+            AppLanguage::English | AppLanguage::Romanian | AppLanguage::Spanish => "Georgia",
             AppLanguage::German => "Georgien",
             AppLanguage::French => "Géorgie",
             AppLanguage::Chinese => "格鲁吉亚",
@@ -2697,6 +2931,7 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "全球平均",
             AppLanguage::PortugueseBrazil => "Média mundial",
             AppLanguage::Russian => "Среднее по миру",
+            AppLanguage::Spanish => "Promedio mundial",
         },
         CountryKey::Custom => custom_preset_name(language),
     }
@@ -2709,7 +2944,7 @@ pub fn custom_preset_name(language: AppLanguage) -> &'static str {
         AppLanguage::French => "Personnalisé",
         AppLanguage::Chinese => "自定义",
         AppLanguage::Romanian => "Personalizat",
-        AppLanguage::PortugueseBrazil => "Personalizado",
+        AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Personalizado",
         AppLanguage::Russian => "Пользовательский",
     }
 }
@@ -2746,6 +2981,7 @@ pub fn psu_class_name(language: AppLanguage, class: PsuClass) -> &'static str {
             AppLanguage::Romanian => "Perfect",
             AppLanguage::PortugueseBrazil => "Perfeita",
             AppLanguage::Russian => "Идеально",
+            AppLanguage::Spanish => "Perfecta",
         },
         PsuClass::Basic80 => "80+",
         PsuClass::Bronze80 => "80+ Bronze",
@@ -2870,7 +3106,8 @@ pub fn format_bytes_gb(bytes: u64, language: AppLanguage) -> String {
         | AppLanguage::German
         | AppLanguage::Chinese
         | AppLanguage::Romanian
-        | AppLanguage::PortugueseBrazil => "GB",
+        | AppLanguage::PortugueseBrazil
+        | AppLanguage::Spanish => "GB",
         AppLanguage::French => "Go",
         AppLanguage::Russian => "ГБ",
     };
@@ -2894,7 +3131,8 @@ pub fn metric_unit(language: AppLanguage, metric: MetricKind) -> &'static str {
             | AppLanguage::German
             | AppLanguage::Chinese
             | AppLanguage::Romanian
-            | AppLanguage::PortugueseBrazil => "MB/s",
+            | AppLanguage::PortugueseBrazil
+            | AppLanguage::Spanish => "MB/s",
             AppLanguage::French => "Mo/s",
             AppLanguage::Russian => "МБ/с",
         },
@@ -2919,7 +3157,7 @@ pub fn format_number(val: f64, decimals: usize, language: AppLanguage) -> String
                 "0{}{}",
                 match language {
                     AppLanguage::English | AppLanguage::Chinese => ".",
-                    AppLanguage::German | AppLanguage::French | AppLanguage::Romanian => ",",
+                    AppLanguage::German | AppLanguage::French | AppLanguage::Romanian | AppLanguage::Spanish => ",",
                     AppLanguage::PortugueseBrazil => ",",
                     AppLanguage::Russian => ",",
                 },
@@ -2932,7 +3170,7 @@ pub fn format_number(val: f64, decimals: usize, language: AppLanguage) -> String
 
     let thousands_sep = match language {
         AppLanguage::English => ",",
-        AppLanguage::German => ".",
+        AppLanguage::German | AppLanguage::Spanish => ".",
         AppLanguage::French | AppLanguage::Romanian => " ",
         AppLanguage::Chinese => "",
         AppLanguage::PortugueseBrazil => ".",
@@ -2940,7 +3178,7 @@ pub fn format_number(val: f64, decimals: usize, language: AppLanguage) -> String
     };
     let decimal_sep = match language {
         AppLanguage::English | AppLanguage::Chinese => ".",
-        AppLanguage::German | AppLanguage::French | AppLanguage::Romanian => ",",
+        AppLanguage::German | AppLanguage::French | AppLanguage::Romanian | AppLanguage::Spanish => ",",
         AppLanguage::PortugueseBrazil => ",",
         AppLanguage::Russian => ",",
     };
@@ -3074,5 +3312,31 @@ mod tests {
         );
         assert_eq!(close_everything(AppLanguage::PortugueseBrazil), "Fechar tudo");
         assert_eq!(format_bytes_gb(1 << 30, AppLanguage::PortugueseBrazil), "1,00 GB");
+    }
+
+    #[test]
+    fn spanish_is_selectable_and_round_trips() {
+        assert!(AppLanguage::all().contains(&AppLanguage::Spanish));
+        assert_eq!(AppLanguage::Spanish.code(), "ES");
+        assert_eq!(AppLanguage::from_code("ES"), AppLanguage::Spanish);
+        assert_eq!(AppLanguage::Spanish.to_string(), "Español");
+    }
+
+    #[test]
+    fn spanish_number_format_uses_local_separators() {
+        assert_eq!(format_number(12_345.67, 2, AppLanguage::Spanish), "12.345,67");
+        assert_eq!(format_number(-0.5, 1, AppLanguage::Spanish), "-0,5");
+        assert_eq!(format_number(f64::NAN, 1, AppLanguage::Spanish), "0,0");
+    }
+
+    #[test]
+    fn spanish_labels_cover_core_ui_surfaces() {
+        assert_eq!(page_dashboard(AppLanguage::Spanish), "Panel");
+        assert_eq!(settings_title(AppLanguage::Spanish), "Configuración");
+        assert_eq!(sensor_name(AppLanguage::Spanish, "Processes"), "Procesos");
+        assert_eq!(sensor_name(AppLanguage::Spanish, "Total"), "Total");
+        assert_eq!(country_name(AppLanguage::Spanish, CountryKey::Spain), "España");
+        assert_eq!(close_everything(AppLanguage::Spanish), "Cerrar todo");
+        assert_eq!(format_bytes_gb(1 << 30, AppLanguage::Spanish), "1,00 GB");
     }
 }
