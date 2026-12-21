@@ -101,6 +101,32 @@ pub fn settings_language(language: AppLanguage) -> &'static str {
     }
 }
 
+pub fn settings_check_for_updates(language: AppLanguage) -> &'static str {
+    match language {
+        AppLanguage::English => "Check for updates on startup",
+        AppLanguage::German => "Beim Start nach Updates suchen",
+        AppLanguage::French => "Rechercher les mises à jour au démarrage",
+        AppLanguage::Chinese => "启动时检查更新",
+        AppLanguage::Romanian => "Verifică actualizări la pornire",
+        AppLanguage::PortugueseBrazil => "Verificar atualizações ao iniciar",
+        AppLanguage::Russian => "Проверять обновления при запуске",
+        AppLanguage::Spanish => "Buscar actualizaciones al iniciar",
+    }
+}
+
+pub fn update_available(language: AppLanguage, version: &str) -> String {
+    match language {
+        AppLanguage::English => format!("Update available: {version}"),
+        AppLanguage::German => format!("Update verfügbar: {version}"),
+        AppLanguage::French => format!("Mise à jour disponible : {version}"),
+        AppLanguage::Chinese => format!("有可用更新：{version}"),
+        AppLanguage::Romanian => format!("Actualizare disponibilă: {version}"),
+        AppLanguage::PortugueseBrazil => format!("Atualização disponível: {version}"),
+        AppLanguage::Russian => format!("Доступно обновление: {version}"),
+        AppLanguage::Spanish => format!("Actualización disponible: {version}"),
+    }
+}
+
 pub fn settings_launch_on_startup(language: AppLanguage) -> &'static str {
     match language {
         AppLanguage::English => "Launch on startup",

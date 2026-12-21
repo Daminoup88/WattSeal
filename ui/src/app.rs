@@ -42,6 +42,7 @@ use crate::{
         AppLanguage, CarbonIntensity, CountryKey, DashboardTimeRange, ElectricityCost, ProcessLimit, PsuClass,
         PsuEfficiency, SensorRecord, TimeRange,
     },
+    update_check::{self, UpdateInfo},
 };
 
 const FPS: u64 = 1;
@@ -69,6 +70,8 @@ pub struct App {
     psu_efficiency: PsuEfficiency,
     custom_psu_efficiency_input: String,
     launch_on_startup: bool,
+    check_for_updates: bool,
+    update_available: Option<UpdateInfo>,
     show_setup: bool,
     header: Header,
     footer: Footer,
@@ -106,26 +109,35 @@ impl App {
     fn ready(database: Database) -> (Self, Task<Message>) {
         let current_page = Page::Dashboard;
 
-        let (language, carbon_intensity, theme, electricity_cost, show_setup, close_behavior, psu_efficiency) =
-            match database.load_ui_settings() {
-                Ok(Some(s)) => {
-                    let lang = AppLanguage::from_code(&s.language);
-                    let ci = CarbonIntensity::from_stored(&s.carbon_intensity);
-                    let theme = AppTheme::from_name(&s.theme);
-                    let ec = ElectricityCost::from_stored(&s.kwh_cost, Some(&s.currency));
-                    let psu = PsuEfficiency::from_stored(s.psu_efficiency);
-                    (lang, ci, theme, ec, false, s.close_behavior, psu)
-                }
-                _ => (
-                    AppLanguage::from_os(),
-                    CarbonIntensity::from_os(),
-                    AppTheme::default(),
-                    ElectricityCost::from_os(),
-                    true,
-                    CloseBehavior::default(),
-                    PsuEfficiency::default(),
-                ),
-            };
+        let (
+            language,
+            carbon_intensity,
+            theme,
+            electricity_cost,
+            show_setup,
+            close_behavior,
+            psu_efficiency,
+            check_for_updates,
+        ) = match database.load_ui_settings() {
+            Ok(Some(s)) => {
+                let lang = AppLanguage::from_code(&s.language);
+                let ci = CarbonIntensity::from_stored(&s.carbon_intensity);
+                let theme = AppTheme::from_name(&s.theme);
+                let ec = ElectricityCost::from_stored(&s.kwh_cost, Some(&s.currency));
+                let psu = PsuEfficiency::from_stored(s.psu_efficiency);
+                (lang, ci, theme, ec, false, s.close_behavior, psu, s.check_for_updates)
+            }
+            _ => (
+                AppLanguage::from_os(),
+                CarbonIntensity::from_os(),
+                AppTheme::default(),
+                ElectricityCost::from_os(),
+                true,
+                CloseBehavior::default(),
+                PsuEfficiency::default(),
+                false,
+            ),
+        };
         let custom_carbon_input = if carbon_intensity.is_custom() {
             format!("{:.0}", carbon_intensity.g_per_kwh)
         } else {
@@ -189,6 +201,8 @@ impl App {
             psu_efficiency,
             custom_psu_efficiency_input,
             launch_on_startup: common::autostart::is_enabled(),
+            check_for_updates,
+            update_available: None,
             show_setup,
             theme,
             database,
@@ -204,7 +218,10 @@ impl App {
         };
         app.refresh_all_time_data();
         app.refresh_dashboard_energy();
-        let task = Task::done(Message::FetchAllChartsData(TimeRange::default()));
+        let mut task = Task::done(Message::FetchAllChartsData(TimeRange::default()));
+        if check_for_updates {
+            task = task.chain(update_check::start_check());
+        }
 
         (app, task)
     }
@@ -233,6 +250,8 @@ impl App {
                 psu_efficiency: PsuEfficiency::default(),
                 custom_psu_efficiency_input: String::new(),
                 launch_on_startup: common::autostart::is_enabled(),
+                check_for_updates: false,
+                update_available: None,
                 show_setup: false,
                 theme,
                 database,
@@ -453,6 +472,24 @@ impl App {
                 }
                 Task::none()
             }
+            Message::ToggleCheckForUpdates(enabled) => {
+                let previous = self.check_for_updates;
+                self.check_for_updates = enabled;
+                if !self.persist_ui_settings() {
+                    self.check_for_updates = previous;
+                    return Task::none();
+                }
+                if enabled {
+                    update_check::start_check()
+                } else {
+                    self.update_available = None;
+                    Task::none()
+                }
+            }
+            Message::UpdateCheckFinished(update) => {
+                self.update_available = if self.check_for_updates { update } else { None };
+                Task::none()
+            }
             Message::ChangeChartMetricType(table_name, metric_type) => {
                 if let Some(sensor) = self.sensors.get_mut(&table_name) {
                     sensor.set_metric_type(metric_type);
@@ -670,7 +707,7 @@ impl App {
         let content: Element<'_, Message, AppTheme> = Column::new()
             .push(self.header.view(self.language))
             .push(page_content)
-            .push(self.footer.view(self.language))
+            .push(self.footer.view(self.language, self.update_available.as_ref()))
             .into();
 
         if self.show_close_dialog {
@@ -689,6 +726,7 @@ impl App {
                     &self.custom_psu_efficiency_input,
                     self.launch_on_startup,
                     self.close_behavior,
+                    self.check_for_updates,
                 ),
                 Message::CloseSettings,
             )
@@ -1090,6 +1128,7 @@ impl App {
             currency: self.electricity_cost.currency_code.to_string(),
             close_behavior: self.close_behavior,
             psu_efficiency: self.psu_efficiency.to_stored(),
+            check_for_updates: self.check_for_updates,
         };
         match self.database.save_ui_settings(&settings) {
             Ok(()) => true,

@@ -24,6 +24,8 @@ pub enum Message {
     ChangePsuEfficiency(PsuEfficiency),
     CustomPsuEfficiencyInput(String),
     ToggleLaunchOnStartup(bool),
+    ToggleCheckForUpdates(bool),
+    UpdateCheckFinished(Option<crate::update_check::UpdateInfo>),
     ChangeCloseBehavior(common::CloseBehavior),
     ToggleRememberCloseChoice(bool),
     OpenSettings,
