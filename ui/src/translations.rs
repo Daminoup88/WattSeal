@@ -2923,6 +2923,52 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::PortugueseBrazil => "Geórgia",
             AppLanguage::Russian => "Грузия",
         },
+        CountryKey::Mexico => match language {
+            AppLanguage::English => "Mexico",
+            AppLanguage::German => "Mexiko",
+            AppLanguage::French => "Mexique",
+            AppLanguage::Romanian => "Mexic",
+            AppLanguage::Chinese => "墨西哥",
+            AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "México",
+            AppLanguage::Russian => "Мексика",
+        },
+        CountryKey::Colombia => match language {
+            AppLanguage::English | AppLanguage::Spanish => "Colombia",
+            AppLanguage::German => "Kolumbien",
+            AppLanguage::French => "Colombie",
+            AppLanguage::Romanian => "Columbia",
+            AppLanguage::Chinese => "哥伦比亚",
+            AppLanguage::PortugueseBrazil => "Colômbia",
+            AppLanguage::Russian => "Колумбия",
+        },
+        CountryKey::Argentina => match language {
+            AppLanguage::English | AppLanguage::Romanian | AppLanguage::PortugueseBrazil | AppLanguage::Spanish => {
+                "Argentina"
+            }
+            AppLanguage::German => "Argentinien",
+            AppLanguage::French => "Argentine",
+            AppLanguage::Chinese => "阿根廷",
+            AppLanguage::Russian => "Аргентина",
+        },
+        CountryKey::Peru => match language {
+            AppLanguage::English | AppLanguage::German | AppLanguage::Romanian | AppLanguage::PortugueseBrazil => {
+                "Peru"
+            }
+            AppLanguage::French => "Pérou",
+            AppLanguage::Chinese => "秘鲁",
+            AppLanguage::Russian => "Перу",
+            AppLanguage::Spanish => "Perú",
+        },
+        CountryKey::Chile => match language {
+            AppLanguage::English
+            | AppLanguage::German
+            | AppLanguage::Romanian
+            | AppLanguage::PortugueseBrazil
+            | AppLanguage::Spanish => "Chile",
+            AppLanguage::French => "Chili",
+            AppLanguage::Chinese => "智利",
+            AppLanguage::Russian => "Чили",
+        },
         CountryKey::World => match language {
             AppLanguage::English => "World average",
             AppLanguage::German => "Weltdurchschnitt",

@@ -449,6 +449,10 @@ impl Currency {
         code: "COP",
         symbol: "COL$",
     };
+    pub const PEN: Currency = Currency {
+        code: "PEN",
+        symbol: "S/",
+    };
     pub const EGP: Currency = Currency {
         code: "EGP",
         symbol: "E£",
@@ -506,6 +510,7 @@ impl Currency {
         Currency::ARS,
         Currency::CLP,
         Currency::COP,
+        Currency::PEN,
         Currency::EGP,
         Currency::NGN,
         Currency::PKR,
@@ -606,14 +611,19 @@ country_registry!(
     (Indonesia, "ID", "Indonesia", Some(680.25), Some(1_602.0), Some(Currency::IDR)),
     (USA, "US", "USA (average)", Some(384.0), Some(0.19), Some(Currency::USD)),
     (Brazil, "BR", "Brazil", Some(109.95), Some(2.37), Some(Currency::BRL)),
+    (Mexico, "MX", "Mexico", Some(474.02), Some(2.1), Some(Currency::MXN)),
     (Philippines, "PH", "Philippines", Some(588.29), Some(12.69), Some(Currency::PHP)),
     (Germany, "DE", "Germany", Some(332.0), Some(0.35), Some(Currency::EUR)),
     (UK, "GB", "UK", Some(217.0), Some(0.3), Some(Currency::GBP)),
     (France, "FR", "France", Some(42.0), Some(0.24), Some(Currency::EUR)),
     (Italy, "IT", "Italy", Some(284.78), Some(0.36), Some(Currency::EUR)),
+    (Colombia, "CO", "Colombia", Some(186.81), Some(822.14), Some(Currency::COP)),
     (Spain, "ES", "Spain", Some(153.6), Some(0.22), Some(Currency::EUR)),
+    (Argentina, "AR", "Argentina", Some(346.0), Some(173.46), Some(Currency::ARS)),
     (Poland, "PL", "Poland", Some(592.0), Some(0.88), Some(Currency::PLN)),
+    (Peru, "PE", "Peru", Some(238.25), Some(0.64), Some(Currency::PEN)),
     (Australia, "AU", "Australia", Some(525.18), Some(0.36), Some(Currency::AUD)),
+    (Chile, "CL", "Chile", Some(289.49), Some(253.9), Some(Currency::CLP)),
     (Romania, "RO", "Romania", Some(250.75), Some(1.02), Some(Currency::RON)),
     (Netherlands, "NL", "Netherlands", Some(253.56), Some(0.25), Some(Currency::EUR)),
     (Belgium, "BE", "Belgium", Some(149.82), Some(0.36), Some(Currency::EUR)),
@@ -1006,6 +1016,28 @@ mod tests {
     fn spanish_os_locales_resolve_to_spanish() {
         for locale in ["es", "es-ES", "es-MX", "es_AR", "es-419"] {
             assert_eq!(AppLanguage::from_locale(locale), AppLanguage::Spanish, "{locale}");
+        }
+    }
+
+    #[test]
+    fn latin_american_locales_resolve_to_their_presets() {
+        let cases = [
+            ("es-MX", CountryKey::Mexico, "MXN"),
+            ("es-CO", CountryKey::Colombia, "COP"),
+            ("es-AR", CountryKey::Argentina, "ARS"),
+            ("es_PE", CountryKey::Peru, "PEN"),
+            ("es-CL", CountryKey::Chile, "CLP"),
+        ];
+        for (locale, key, currency) in cases {
+            let code = CountryPreset::extract_country_code(locale).unwrap();
+            let preset = CountryPreset::ALL
+                .iter()
+                .find(|c| c.code.eq_ignore_ascii_case(code))
+                .unwrap_or_else(|| panic!("no preset for {locale}"));
+            assert_eq!(preset.key, key, "{locale}");
+            assert_eq!(CountryPreset::by_key(key).key, key, "{locale}");
+            assert_eq!(preset.currency.map(|c| c.code), Some(currency), "{locale}");
+            assert_eq!(Currency::from_code(currency).code, currency, "{locale}");
         }
     }
 
