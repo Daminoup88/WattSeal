@@ -77,6 +77,7 @@ pub struct App {
     all_time_data: AllTimeData,
     dashboard_time_range: DashboardTimeRange,
     dashboard_energy_wh: Option<f64>,
+    dashboard_peak_power_w: Option<f64>,
     tick_count: u64,
     show_close_dialog: bool,
     close_behavior: CloseBehavior,
@@ -196,6 +197,7 @@ impl App {
             all_time_data: AllTimeData::default(),
             dashboard_time_range: DashboardTimeRange::default(),
             dashboard_energy_wh: None,
+            dashboard_peak_power_w: None,
             tick_count: 0,
             show_close_dialog: false,
             close_behavior,
@@ -204,6 +206,7 @@ impl App {
         };
         app.refresh_all_time_data();
         app.refresh_dashboard_energy();
+        app.refresh_dashboard_peak_power();
         let task = Task::done(Message::FetchAllChartsData(TimeRange::default()));
 
         (app, task)
@@ -240,6 +243,7 @@ impl App {
                 all_time_data: AllTimeData::default(),
                 dashboard_time_range: DashboardTimeRange::default(),
                 dashboard_energy_wh: None,
+                dashboard_peak_power_w: None,
                 tick_count: 0,
                 show_close_dialog: false,
                 close_behavior: CloseBehavior::default(),
@@ -267,6 +271,10 @@ impl App {
                 self.refresh_all_time_data();
                 self.refresh_dashboard_energy();
                 self.tick_count += 1;
+                // The peak query scans the selected range, so it runs less often than the energy total.
+                if self.tick_count % 10 == 0 {
+                    self.refresh_dashboard_peak_power();
+                }
                 // Need to wait for 2 ticks before refreshing processes for the first time because it needs 2 ticks to compute the delta
                 if self.tick_count == 2 || self.tick_count % 10 == 0 {
                     self.refresh_process_data();
@@ -424,6 +432,7 @@ impl App {
                 }
                 self.refresh_all_time_data();
                 self.refresh_dashboard_energy();
+                self.refresh_dashboard_peak_power();
                 self.reload_all_charts();
                 Task::none()
             }
@@ -440,6 +449,7 @@ impl App {
                 }
                 self.refresh_all_time_data();
                 self.refresh_dashboard_energy();
+                self.refresh_dashboard_peak_power();
                 self.reload_all_charts();
                 Task::none()
             }
@@ -486,6 +496,7 @@ impl App {
                 if self.dashboard_time_range != time_range {
                     self.dashboard_time_range = time_range;
                     self.refresh_dashboard_energy();
+                    self.refresh_dashboard_peak_power();
                 }
                 Task::none()
             }
@@ -660,6 +671,7 @@ impl App {
                 &self.sensors,
                 &self.dashboard_time_range,
                 self.dashboard_energy_wh,
+                self.dashboard_peak_power_w,
                 self.language,
                 self.carbon_intensity,
                 self.electricity_cost,
@@ -1024,6 +1036,21 @@ impl App {
             Err(error) => {
                 self.dashboard_energy_wh = None;
                 common::clog!("✗ Failed to load dashboard energy from database: {error}");
+            }
+        }
+    }
+
+    fn refresh_dashboard_peak_power(&mut self) {
+        let end_time = SystemTime::now();
+        let start_time = self
+            .dashboard_time_range
+            .time_range()
+            .map(|time_range| end_time - std::time::Duration::from_secs(time_range.seconds() as u64));
+        match self.database.peak_power_in_time_range(start_time, end_time) {
+            Ok(peak) => self.dashboard_peak_power_w = peak.map(|watts| watts * self.psu_factor()),
+            Err(error) => {
+                self.dashboard_peak_power_w = None;
+                common::clog!("✗ Failed to load dashboard peak power from database: {error}");
             }
         }
     }

@@ -1276,6 +1276,19 @@ pub fn electricity_bill(language: AppLanguage) -> &'static str {
     }
 }
 
+pub fn peak_power(language: AppLanguage) -> &'static str {
+    match language {
+        AppLanguage::English => "Peak Power",
+        AppLanguage::German => "Spitzenleistung",
+        AppLanguage::French => "Puissance maximale",
+        AppLanguage::Chinese => "峰值功率",
+        AppLanguage::Romanian => "Putere maximă",
+        AppLanguage::PortugueseBrazil => "Potência máxima",
+        AppLanguage::Russian => "Пиковая мощность",
+        AppLanguage::Spanish => "Potencia máxima",
+    }
+}
+
 pub fn settings_carbon_intensity(language: AppLanguage) -> &'static str {
     match language {
         AppLanguage::English => "Carbon Intensity",

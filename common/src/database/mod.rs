@@ -28,6 +28,8 @@ pub const HOUR_MS: i64 = 3_600_000;
 /// high-water mark forever, so a single big transaction (e.g. the daily purge) leaves a huge
 /// file behind (#170).
 pub const WAL_SIZE_LIMIT_BYTES: i64 = 4 * 1024 * 1024;
+/// Number of consecutive live samples averaged when computing peak power (~5 s at 1 Hz).
+pub const PEAK_POWER_WINDOW_SAMPLES: i64 = 5;
 
 pub fn is_live_duration(duration_ms: i64) -> bool {
     duration_ms < HOUR_MS
@@ -562,6 +564,53 @@ impl Database {
             .query_row("SELECT COALESCE(SUM(total_energy_uj), 0) FROM total_data", [], |row| {
                 row.get(0)
             })?)
+    }
+
+    /// Returns the highest total power (in watts) in `[start_time, end_time)`, or `None` without data.
+    ///
+    /// Live samples are smoothed with a rolling average over [`PEAK_POWER_WINDOW_SAMPLES`] consecutive
+    /// samples, so a single noisy reading does not show up as the peak. Periods that only remain as
+    /// hourly aggregates contribute their hourly average power, which is a lower bound of the real
+    /// peak in that hour. `start_time = None` means since the first record.
+    pub fn peak_power_in_time_range(
+        &self,
+        start_time: Option<SystemTime>,
+        end_time: SystemTime,
+    ) -> Result<Option<f64>, DatabaseError> {
+        let start_time_millis = match start_time {
+            Some(start_time) => to_epoch_millis(start_time)?,
+            None => i64::MIN,
+        };
+        let end_time_millis = to_epoch_millis(end_time)?;
+
+        // Energy in µJ divided by duration in ms gives mW.
+        let live_peak_mw: Option<f64> = self.conn.query_row(
+            &format!(
+                "SELECT MAX(power_mw) FROM ( \
+                     SELECT SUM(total_energy_uj) OVER w * 1.0 / SUM(duration_ms) OVER w AS power_mw, \
+                            COUNT(*) OVER w AS samples \
+                     FROM total_data \
+                     WHERE timestamp >= ?1 AND timestamp < ?2 AND duration_ms < ?3 \
+                     WINDOW w AS (ORDER BY timestamp ROWS BETWEEN {} PRECEDING AND CURRENT ROW) \
+                 ) WHERE samples = {}",
+                PEAK_POWER_WINDOW_SAMPLES - 1,
+                PEAK_POWER_WINDOW_SAMPLES
+            ),
+            params![start_time_millis, end_time_millis, HOUR_MS],
+            |row| row.get(0),
+        )?;
+        let hourly_peak_mw: Option<f64> = self.conn.query_row(
+            "SELECT MAX(total_energy_uj * 1.0 / duration_ms) FROM total_data \
+             WHERE timestamp >= ?1 AND timestamp < ?2 AND duration_ms >= ?3",
+            params![start_time_millis, end_time_millis, HOUR_MS],
+            |row| row.get(0),
+        )?;
+
+        Ok(live_peak_mw
+            .into_iter()
+            .chain(hourly_peak_mw)
+            .reduce(f64::max)
+            .map(|mw| mw / 1000.0))
     }
 
     /// Queries all sensor tables between two timestamps.
@@ -1296,5 +1345,88 @@ mod settings_tests {
         assert_eq!(range_total.as_u64(), 7_200_000);
         assert_eq!(all_time_total.as_u64(), 11_200_000);
         assert!(range_total <= all_time_total);
+    }
+
+    fn peak_test_database(rows: &[(i64, i64, i64)]) -> Database {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE total_data (
+                timestamp INTEGER NOT NULL,
+                duration_ms INTEGER NOT NULL,
+                total_energy_uj INTEGER NOT NULL,
+                PRIMARY KEY (timestamp, duration_ms)
+            ) WITHOUT ROWID;",
+        )
+        .unwrap();
+        for (timestamp, duration_ms, energy_uj) in rows {
+            conn.execute(
+                "INSERT INTO total_data VALUES (?1, ?2, ?3)",
+                params![timestamp, duration_ms, energy_uj],
+            )
+            .unwrap();
+        }
+        Database { conn, tables: None }
+    }
+
+    fn at_ms(ms: u64) -> SystemTime {
+        SystemTime::UNIX_EPOCH + Duration::from_millis(ms)
+    }
+
+    fn far_future() -> SystemTime {
+        at_ms(100 * HOUR_MS as u64)
+    }
+
+    /// One-second samples at 100 W with a single 1000 W reading in the middle.
+    fn one_second_samples_with_spike() -> Vec<(i64, i64, i64)> {
+        (0..10)
+            .map(|i| {
+                let watts = if i == 5 { 1000 } else { 100 };
+                (HOUR_MS + i * 1000, 1000, watts * 1_000_000)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn peak_power_smooths_single_sample_spikes() {
+        let database = peak_test_database(&one_second_samples_with_spike());
+
+        let peak = database.peak_power_in_time_range(None, far_future()).unwrap();
+
+        // (4 × 100 W + 1000 W) / 5 samples
+        assert_eq!(peak, Some(280.0));
+    }
+
+    #[test]
+    fn peak_power_includes_hourly_aggregates() {
+        let mut rows = one_second_samples_with_spike();
+        // One older hour averaging 500 W.
+        rows.push((0, HOUR_MS, 500 * 3_600 * 1_000_000));
+        let database = peak_test_database(&rows);
+
+        let all_time = database.peak_power_in_time_range(None, far_future()).unwrap();
+        let live_only = database
+            .peak_power_in_time_range(Some(at_ms(HOUR_MS as u64)), far_future())
+            .unwrap();
+
+        assert_eq!(all_time, Some(500.0));
+        assert_eq!(live_only, Some(280.0));
+    }
+
+    #[test]
+    fn peak_power_is_none_without_enough_data() {
+        assert_eq!(
+            peak_test_database(&[])
+                .peak_power_in_time_range(None, far_future())
+                .unwrap(),
+            None
+        );
+        // Fewer live samples than the smoothing window.
+        let few_samples = [(0, 1000, 100_000_000), (1000, 1000, 100_000_000)];
+        assert_eq!(
+            peak_test_database(&few_samples)
+                .peak_power_in_time_range(None, far_future())
+                .unwrap(),
+            None
+        );
     }
 }
