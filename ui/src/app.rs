@@ -531,6 +531,9 @@ impl App {
                 if let Some(sensor) = self.sensors.get_mut(&table_name) {
                     sensor.load_history_batch(&data);
                 }
+                if table_name == TotalData::table_name_static() {
+                    self.refresh_total_top_processes();
+                }
                 Task::none()
             }
             Message::FetchAllChartsData(time_range) => {
@@ -541,6 +544,7 @@ impl App {
                         sensor.load_history_batch(&data);
                     }
                 }
+                self.refresh_total_top_processes();
                 Task::none()
             }
             Message::UpdateChartData(data) => {
@@ -670,6 +674,24 @@ impl App {
         if let Some(sensor) = self.sensors.get_mut(table_name) {
             sensor.load_history_batch(&process_data);
         }
+        self.refresh_total_top_processes();
+    }
+
+    /// Recomputes the top process per total-chart bucket in one query.
+    /// Called on history loads and from the periodic process refresh, never per tick or on hover.
+    fn refresh_total_top_processes(&mut self) {
+        let table_name = TotalData::table_name_static();
+        let Some(sensor) = self.sensors.get(table_name) else {
+            return;
+        };
+        let time_range = sensor.current_time_range().clone();
+        let entries = self
+            .database
+            .select_last_n_seconds_top_processes(time_range.seconds(), time_range.granularity_seconds())
+            .unwrap_or_default();
+        if let Some(sensor) = self.sensors.get_mut(table_name) {
+            sensor.set_total_top_processes(entries, time_range.granularity_seconds());
+        }
     }
 
     fn reload_all_charts(&mut self) {
@@ -684,6 +706,7 @@ impl App {
                 sensor.load_history_batch(&data);
             }
         }
+        self.refresh_total_top_processes();
     }
 
     /// Builds the root UI element tree.

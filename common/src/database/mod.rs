@@ -1018,6 +1018,71 @@ impl Database {
             ComputedSensorData::Process(processes),
         )])
     }
+
+    /// Returns the top energy consumer per window for the last N seconds.
+    ///
+    /// Windows are aligned exactly like `select_last_n_seconds_average`, so every returned
+    /// window start matches a bucket of the total chart. One query covers the whole range.
+    pub fn select_last_n_seconds_top_processes(
+        &self,
+        n: i64,
+        window_seconds: i64,
+    ) -> Result<Vec<(i64, String)>, DatabaseError> {
+        if n <= 0 || window_seconds <= 0 {
+            return Ok(Vec::new());
+        }
+
+        let now_ms = to_epoch_millis(SystemTime::now())?;
+        let window_ms = window_seconds * 1000;
+        let bucket_count = ((n + window_seconds) / window_seconds).max(1);
+
+        let end_window_start = align_to_window_start(now_ms, window_ms);
+        let start_window_start = end_window_start - bucket_count * window_ms;
+        let query_end_exclusive = end_window_start + window_ms;
+
+        self.select_top_process_per_window(start_window_start, query_end_exclusive, window_seconds)
+    }
+
+    /// Returns `(window_start_ms, app_name)` for the app with the most energy in each window.
+    ///
+    /// Energy is summed per app inside each window, ties are broken by app name, and windows
+    /// whose top energy is zero are skipped. Runs as a single query over `process_data`.
+    pub fn select_top_process_per_window(
+        &self,
+        start_ms: i64,
+        end_exclusive_ms: i64,
+        window_seconds: i64,
+    ) -> Result<Vec<(i64, String)>, DatabaseError> {
+        if window_seconds <= 0 || end_exclusive_ms <= start_ms {
+            return Ok(Vec::new());
+        }
+
+        let query = "\
+            SELECT window_start, app_name FROM ( \
+                SELECT window_start, app_name, energy, \
+                       ROW_NUMBER() OVER ( \
+                           PARTITION BY window_start \
+                           ORDER BY energy DESC, app_name ASC \
+                       ) AS rank_in_window \
+                FROM ( \
+                    SELECT (p.timestamp / (?3 * 1000)) * (?3 * 1000) AS window_start, \
+                           MAX(a.name) AS app_name, \
+                           SUM(COALESCE(p.process_energy_uj, 0)) AS energy \
+                    FROM process_data p \
+                    JOIN apps a ON p.app_id = a.id \
+                    WHERE p.timestamp >= ?1 AND p.timestamp < ?2 \
+                    GROUP BY window_start, p.app_id \
+                ) \
+            ) \
+            WHERE rank_in_window = 1 AND energy > 0 \
+            ORDER BY window_start ASC";
+
+        let mut stmt = self.conn.prepare(query)?;
+        let rows = stmt.query_map(params![start_ms, end_exclusive_ms, window_seconds], |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
 }
 
 /// Returns the id of the device row matching (kind, name), inserting if absent.
@@ -1345,5 +1410,97 @@ mod settings_tests {
         assert_eq!(range_total.as_u64(), 7_200_000);
         assert_eq!(all_time_total.as_u64(), 11_200_000);
         assert!(range_total <= all_time_total);
+    }
+
+    fn process_test_database() -> Database {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE apps (
+                id       INTEGER PRIMARY KEY,
+                identity TEXT NOT NULL UNIQUE,
+                name     TEXT NOT NULL,
+                exe_path TEXT
+            );
+            CREATE TABLE process_data (
+                timestamp          INTEGER NOT NULL,
+                duration_ms        INTEGER NOT NULL,
+                app_id             INTEGER NOT NULL REFERENCES apps(id),
+                process_energy_uj  INTEGER,
+                process_cpu_usage  REAL,
+                process_gpu_usage  REAL,
+                process_mem_usage  REAL,
+                read_bytes         INTEGER,
+                written_bytes      INTEGER,
+                subprocess_count   INTEGER,
+                PRIMARY KEY (timestamp, duration_ms, app_id)) WITHOUT ROWID;
+            INSERT INTO apps (id, identity, name) VALUES (1, 'alpha', 'Alpha'), (2, 'beta', 'Beta');
+            INSERT INTO process_data (timestamp, duration_ms, app_id, process_energy_uj) VALUES
+                (100000, 1000, 1, 5), (100000, 1000, 2, 3),
+                (101000, 1000, 1, 1), (101000, 1000, 2, 4),
+                (102100, 1000, 1, 2), (102900, 1000, 1, 2), (102500, 1000, 2, 3),
+                (103000, 1000, 1, 0),
+                (99000, 1000, 2, 100), (104000, 1000, 2, 100);",
+        )
+        .unwrap();
+        Database { conn, tables: None }
+    }
+
+    #[test]
+    fn top_process_per_window_picks_max_energy_app_per_bucket() {
+        let database = process_test_database();
+
+        let rows = database.select_top_process_per_window(100_000, 104_000, 1).unwrap();
+
+        // 100000: Alpha 5 > Beta 3. 101000: Beta 4 > Alpha 1.
+        // 102000: Alpha 4 (two samples summed) > Beta 3. 103000: all zero, skipped.
+        assert_eq!(
+            rows,
+            vec![
+                (100_000, "Alpha".to_string()),
+                (101_000, "Beta".to_string()),
+                (102_000, "Alpha".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn top_process_per_window_breaks_ties_by_app_name() {
+        let database = process_test_database();
+        database
+            .conn
+            .execute_batch(
+                "INSERT INTO process_data (timestamp, duration_ms, app_id, process_energy_uj) VALUES
+                    (105000, 1000, 1, 7), (105000, 1000, 2, 7);",
+            )
+            .unwrap();
+
+        let rows = database.select_top_process_per_window(105_000, 106_000, 1).unwrap();
+
+        assert_eq!(rows, vec![(105_000, "Alpha".to_string())]);
+    }
+
+    #[test]
+    fn top_process_per_window_sums_samples_inside_coarse_buckets() {
+        let database = process_test_database();
+
+        // One 10 s window covering 100000..110000 (the 104000 sample is excluded by the range end).
+        let rows = database.select_top_process_per_window(100_000, 104_000, 10).unwrap();
+
+        // Alpha: 5 + 1 + 2 + 2 + 0 = 10, Beta: 3 + 4 + 3 = 10 → tie → "Alpha".
+        assert_eq!(rows, vec![(100_000, "Alpha".to_string())]);
+    }
+
+    #[test]
+    fn top_process_per_window_ignores_rows_outside_range_and_empty_ranges() {
+        let database = process_test_database();
+
+        let outside = database.select_top_process_per_window(200_000, 300_000, 1).unwrap();
+        assert!(outside.is_empty());
+
+        let inverted = database.select_top_process_per_window(104_000, 100_000, 1).unwrap();
+        assert!(inverted.is_empty());
+
+        let zero_window = database.select_top_process_per_window(100_000, 104_000, 0).unwrap();
+        assert!(zero_window.is_empty());
     }
 }
