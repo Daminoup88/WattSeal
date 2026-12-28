@@ -438,6 +438,18 @@ impl GPUSensor {
         }
     }
 
+    /// Returns `true` when this GPU's power reading already covers the whole CPU package.
+    ///
+    /// AMD integrated GPUs report the APU package power through ADLX, so adding it to a
+    /// measured CPU package reading would count the same energy twice (#213).
+    pub fn reports_cpu_package_power(&self) -> bool {
+        match &self.inner {
+            #[cfg(target_os = "windows")]
+            GPUSensorInner::Amd(sensor) => sensor.is_integrated(),
+            _ => false,
+        }
+    }
+
     pub fn name(&self) -> String {
         self.name.to_string()
     }
