@@ -28,7 +28,7 @@ pub const HOUR_MS: i64 = 3_600_000;
 /// high-water mark forever, so a single big transaction (e.g. the daily purge) leaves a huge
 /// file behind (#170).
 pub const WAL_SIZE_LIMIT_BYTES: i64 = 4 * 1024 * 1024;
-/// Number of consecutive live samples averaged when computing peak power (~5 s at 1 Hz).
+/// Number of consecutive live samples averaged when computing peak power.
 pub const PEAK_POWER_WINDOW_SAMPLES: i64 = 5;
 
 pub fn is_live_duration(duration_ms: i64) -> bool {
