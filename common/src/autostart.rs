@@ -55,13 +55,16 @@ mod platform {
 const DESKTOP_FILE_NAME: &str = "wattseal.desktop";
 
 /// Quotes `arg` for the `Exec` key of a Desktop Entry, per the Desktop Entry spec:
-/// the argument is wrapped in double quotes and the reserved characters `"`, `` ` ``,
-/// `$` and `\` are escaped with a backslash.
+/// the argument is wrapped in double quotes, reserved characters are escaped with a backslash,
+/// and literal `%` characters are doubled.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 fn quote_exec_arg(arg: &str) -> String {
     let mut quoted = String::with_capacity(arg.len() + 2);
     quoted.push('"');
     for c in arg.chars() {
+        if c == '%' {
+            quoted.push('%');
+        }
         if matches!(c, '"' | '`' | '$' | '\\') {
             quoted.push('\\');
         }
@@ -211,6 +214,11 @@ mod tests {
         assert_eq!(quote_exec_arg("a`b"), "\"a\\`b\"");
         assert_eq!(quote_exec_arg("a$b"), "\"a\\$b\"");
         assert_eq!(quote_exec_arg("a\\b"), "\"a\\\\b\"");
+    }
+
+    #[test]
+    fn quote_exec_arg_escapes_percent() {
+        assert_eq!(quote_exec_arg("/opt/100% WattSeal"), "\"/opt/100%% WattSeal\"");
     }
 
     #[test]
