@@ -9,6 +9,7 @@ pub mod styles;
 pub mod themes;
 pub mod translations;
 pub mod types;
+pub mod update_check;
 
 use std::borrow::Cow;
 

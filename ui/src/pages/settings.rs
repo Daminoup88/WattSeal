@@ -21,11 +21,11 @@ use crate::{
         TranslatedCarbonIntensity, TranslatedCloseBehavior, TranslatedElectricityCost, TranslatedPsuEfficiency,
         TranslatedTheme, custom_carbon_invalid, custom_carbon_placeholder, custom_kwh_cost_placeholder,
         custom_psu_efficiency_invalid, custom_psu_efficiency_placeholder, kwh_cost_invalid, modal_close,
-        settings_carbon_intensity, settings_close_behavior, settings_electricity_cost, settings_general,
-        settings_language, settings_launch_on_startup, settings_open_data_and_logs_folder, settings_open_data_folder,
-        settings_open_logs_folder, settings_psu_efficiency, settings_theme, settings_title, setup_choose_carbon,
-        setup_choose_electricity, setup_choose_language, setup_choose_psu_efficiency, setup_confirm,
-        setup_welcome_title,
+        settings_carbon_intensity, settings_check_for_updates, settings_close_behavior, settings_electricity_cost,
+        settings_general, settings_language, settings_launch_on_startup, settings_open_data_and_logs_folder,
+        settings_open_data_folder, settings_open_logs_folder, settings_psu_efficiency, settings_theme, settings_title,
+        setup_choose_carbon, setup_choose_electricity, setup_choose_language, setup_choose_psu_efficiency,
+        setup_confirm, setup_welcome_title,
     },
     types::{AppLanguage, CarbonIntensity, Currency, ElectricityCost, PsuEfficiency},
 };
@@ -49,6 +49,7 @@ impl SettingsPage {
         custom_psu_efficiency_input: &'a str,
         launch_on_startup: bool,
         close_behavior: common::CloseBehavior,
+        check_for_updates: bool,
     ) -> Element<'a, Message, AppTheme> {
         let title = Text::new(settings_title(language))
             .size(FONT_SIZE_HEADER)
@@ -119,6 +120,13 @@ impl SettingsPage {
                 .width(Length::FillPortion(3))
                 .padding(PADDING_MEDIUM)
                 .into(),
+            ))
+            .push(settings_row(
+                settings_check_for_updates(language),
+                toggler(check_for_updates)
+                    .on_toggle(Message::ToggleCheckForUpdates)
+                    .class(TogglerStyle::Standard)
+                    .into(),
             ))
             .push(carbon_row)
             .push(kwh_row)

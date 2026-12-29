@@ -87,6 +87,7 @@ pub struct UiSettings {
     pub currency: String,
     pub close_behavior: CloseBehavior,
     pub psu_efficiency: f64,
+    pub check_for_updates: bool,
 }
 
 /// The remembered action when the user closes the window.
@@ -254,6 +255,10 @@ impl Database {
             "ALTER TABLE ui_settings ADD COLUMN psu_efficiency REAL NOT NULL DEFAULT 1.0",
             [],
         );
+        let _ = conn.execute(
+            "ALTER TABLE ui_settings ADD COLUMN check_for_updates INTEGER NOT NULL DEFAULT 0",
+            [],
+        );
         Ok(())
     }
 
@@ -407,7 +412,7 @@ impl Database {
     /// Loads all persisted UI settings.
     pub fn load_ui_settings(&self) -> Result<Option<UiSettings>, DatabaseError> {
         let mut stmt = self.conn.prepare(
-            "SELECT language, carbon_intensity, kwh_cost, theme, currency, close_behavior, psu_efficiency \
+            "SELECT language, carbon_intensity, kwh_cost, theme, currency, close_behavior, psu_efficiency, check_for_updates \
              FROM ui_settings WHERE id = 1",
         )?;
         let result = stmt
@@ -420,6 +425,7 @@ impl Database {
                     currency: row.get::<_, Option<String>>(4)?.unwrap_or_else(|| "USD".to_string()),
                     close_behavior: CloseBehavior::from_code(&row.get::<_, String>(5)?),
                     psu_efficiency: row.get::<_, Option<f64>>(6)?.unwrap_or(1.0),
+                    check_for_updates: row.get::<_, Option<i64>>(7)?.unwrap_or(0) != 0,
                 })
             })
             .optional()?;
@@ -429,10 +435,10 @@ impl Database {
     /// Persists all UI settings.
     pub fn save_ui_settings(&mut self, settings: &UiSettings) -> Result<(), DatabaseError> {
         self.conn.execute(
-            "INSERT INTO ui_settings (id, language, carbon_intensity, kwh_cost, theme, currency, close_behavior, psu_efficiency) \
-             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7) \
+            "INSERT INTO ui_settings (id, language, carbon_intensity, kwh_cost, theme, currency, close_behavior, psu_efficiency, check_for_updates) \
+             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) \
              ON CONFLICT(id) DO UPDATE SET \
-               language = ?1, carbon_intensity = ?2, kwh_cost = ?3, theme = ?4, currency = ?5, close_behavior = ?6, psu_efficiency = ?7",
+               language = ?1, carbon_intensity = ?2, kwh_cost = ?3, theme = ?4, currency = ?5, close_behavior = ?6, psu_efficiency = ?7, check_for_updates = ?8",
             params![
                 settings.language,
                 settings.carbon_intensity,
@@ -440,7 +446,8 @@ impl Database {
                 settings.theme,
                 settings.currency,
                 settings.close_behavior.code(),
-                settings.psu_efficiency
+                settings.psu_efficiency,
+                settings.check_for_updates
             ],
         )?;
         Ok(())
@@ -1176,6 +1183,48 @@ mod settings_tests {
             size <= WAL_SIZE_LIMIT_BYTES as u64,
             "WAL stayed at {size} bytes after checkpoints, limit is {WAL_SIZE_LIMIT_BYTES}"
         );
+    }
+
+    #[test]
+    fn update_check_is_disabled_by_default_and_round_trips() {
+        // Fresh install: the row is created without naming the column, so it must default to off.
+        let conn = Connection::open_in_memory().unwrap();
+        Database::create_settings_table_if_not_exists(&conn).unwrap();
+        let mut database = Database { conn, tables: None };
+        database
+            .conn
+            .execute("INSERT INTO ui_settings (id) VALUES (1)", [])
+            .unwrap();
+        let mut settings = database.load_ui_settings().unwrap().unwrap();
+        assert!(!settings.check_for_updates);
+
+        settings.check_for_updates = true;
+        database.save_ui_settings(&settings).unwrap();
+        assert!(database.load_ui_settings().unwrap().unwrap().check_for_updates);
+
+        settings.check_for_updates = false;
+        database.save_ui_settings(&settings).unwrap();
+        assert!(!database.load_ui_settings().unwrap().unwrap().check_for_updates);
+    }
+
+    #[test]
+    fn existing_settings_get_update_check_disabled_by_migration() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE ui_settings (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                language TEXT NOT NULL DEFAULT 'EN',
+                carbon_intensity TEXT NOT NULL DEFAULT 'WORLD',
+                kwh_cost TEXT NOT NULL DEFAULT 'WORLD',
+                theme TEXT NOT NULL DEFAULT 'Hunting'
+            );
+            INSERT INTO ui_settings VALUES (1, 'EN', 'WORLD', 'WORLD', 'Hunting');",
+        )
+        .unwrap();
+
+        Database::create_settings_table_if_not_exists(&conn).unwrap();
+        let database = Database { conn, tables: None };
+        assert!(!database.load_ui_settings().unwrap().unwrap().check_for_updates);
     }
 
     #[test]
