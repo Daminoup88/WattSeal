@@ -117,10 +117,14 @@ pub fn measure_sensors(
     let mut ram_index: Option<usize> = None;
     let mut gpu_indices: Vec<(usize, String)> = Vec::new();
     let mut cpu_package_measured = false;
+    let mut estimated_cpu_indices: Vec<usize> = Vec::new();
     let mut package_power_gpu_indices: Vec<usize> = Vec::new();
     for sensor in sensors {
         if let SensorType::CPU(cpu_sensor) = sensor {
             cpu_package_measured |= cpu_sensor.measures_package_energy();
+            if !cpu_sensor.measures_package_energy() {
+                estimated_cpu_indices.push(data.len());
+            }
         }
         let sensor_data = sensor.read_full_data();
         match sensor_data {
@@ -179,6 +183,14 @@ pub fn measure_sensors(
     };
     exclude_gpu_energy_covered_by_cpu(&mut data, covered_gpu_indices);
 
+    // Without a measured CPU package, the GPU's package reading replaces the usage-based CPU
+    // estimate instead of being added on top of it.
+    let replaced_gpu_indices: Vec<usize> = if cpu_package_measured {
+        Vec::new()
+    } else {
+        replace_estimated_cpu_with_package_gpu(&mut data, &estimated_cpu_indices, &package_power_gpu_indices)
+    };
+
     // --- Integrated-GPU energy resolution ---
     // Priority 1: Real PP1 reading from MSR.
     if let Some(igpu_energy) = integrated_gpu_energy {
@@ -225,7 +237,7 @@ pub fn measure_sensors(
     // Priority 2: Estimate all GPU energy from usage when unavailable including integrated GPUs.
     for (idx, name) in &gpu_indices {
         // Its energy is already part of the CPU package; estimating it would count it again.
-        if covered_gpu_indices.contains(idx) {
+        if covered_gpu_indices.contains(idx) || replaced_gpu_indices.contains(idx) {
             continue;
         }
         // Skip the integrated GPU if it has a PP1 source (already accounted for).
@@ -259,6 +271,38 @@ fn exclude_gpu_energy_covered_by_cpu(data: &mut [SensorData], gpu_indices: &[usi
             gpu.total_energy = None;
         }
     }
+}
+
+/// When the CPU energy is only estimated, uses the energy of a GPU that reports the whole CPU
+/// package as the CPU energy, and clears it from the GPU so it is not counted twice.
+/// Returns the indices of the GPUs whose energy was moved. Leaves everything untouched when the
+/// GPU has no positive reading.
+fn replace_estimated_cpu_with_package_gpu(
+    data: &mut [SensorData],
+    cpu_indices: &[usize],
+    gpu_indices: &[usize],
+) -> Vec<usize> {
+    let mut moved = Vec::new();
+    let (Some(&cpu_idx), Some(&gpu_idx)) = (cpu_indices.first(), gpu_indices.first()) else {
+        return moved;
+    };
+    let package = match data.get(gpu_idx) {
+        Some(SensorData::GPU(gpu)) => gpu.total_energy.filter(|e| *e > EnergyUj::from_u64(0)),
+        _ => None,
+    };
+    let Some(package) = package else {
+        return moved;
+    };
+    if let Some(SensorData::CPU(cpu)) = data.get_mut(cpu_idx) {
+        cpu.total_energy = Some(package);
+    } else {
+        return moved;
+    }
+    if let Some(SensorData::GPU(gpu)) = data.get_mut(gpu_idx) {
+        gpu.total_energy = None;
+    }
+    moved.push(gpu_idx);
+    moved
 }
 
 fn apply_dram_energy(data: &mut [SensorData], ram_index: Option<usize>, dram_energies: &[(usize, EnergyUj)]) {
@@ -496,7 +540,9 @@ mod tests {
         types::{CPUData, EnergyUj, GPUData, RamData, SensorData},
     };
 
-    use super::{apply_dram_energy, compute_sensors, exclude_gpu_energy_covered_by_cpu};
+    use super::{
+        apply_dram_energy, compute_sensors, exclude_gpu_energy_covered_by_cpu, replace_estimated_cpu_with_package_gpu,
+    };
 
     #[test]
     fn process_limit_zero_omits_process_metric() {
@@ -578,6 +624,54 @@ mod tests {
                 Some(EnergyUj::from_u64(20_000_000))
             ]
         );
+    }
+
+    fn cpu_with(energy: u64) -> SensorData {
+        SensorData::CPU(CPUData {
+            total_energy: Some(EnergyUj::from_u64(energy)),
+            pp0_energy: None,
+            pp1_energy: None,
+            dram_energy: None,
+            usage_percent: Some(5.0),
+        })
+    }
+
+    fn total_of(data: &[SensorData]) -> EnergyUj {
+        compute_sensors(&data.to_vec(), 0)
+            .into_iter()
+            .find_map(|d| match d {
+                ComputedSensorData::Total(total) => Some(total.total_energy),
+                _ => None,
+            })
+            .unwrap()
+    }
+
+    #[test]
+    fn estimated_cpu_is_replaced_by_the_package_gpu_reading() {
+        // Values from the #215 test: estimated CPU 24.5 W, iGPU (package) 17.7 W.
+        let mut data = vec![cpu_with(24_500_000), gpu("AMD Radeon(TM) Graphics (0)", 0)];
+        if let SensorData::GPU(g) = &mut data[1] {
+            g.total_energy = Some(EnergyUj::from_u64(17_700_000));
+        }
+
+        let moved = replace_estimated_cpu_with_package_gpu(&mut data, &[0], &[1]);
+
+        assert_eq!(moved, [1]);
+        assert_eq!(total_of(&data), EnergyUj::from_u64(17_700_000));
+        let SensorData::GPU(igpu) = &data[1] else {
+            panic!("expected GPU data");
+        };
+        assert_eq!(igpu.total_energy, None);
+    }
+
+    #[test]
+    fn estimated_cpu_is_kept_when_the_package_gpu_has_no_reading() {
+        let mut data = vec![cpu_with(24_500_000), gpu("AMD Radeon(TM) Graphics (0)", 0)];
+
+        let moved = replace_estimated_cpu_with_package_gpu(&mut data, &[0], &[1]);
+
+        assert!(moved.is_empty());
+        assert_eq!(total_of(&data), EnergyUj::from_u64(24_500_000));
     }
 
     #[test]
