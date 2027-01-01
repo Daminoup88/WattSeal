@@ -1,0 +1,25 @@
+name: Publish to WinGet
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v1.2.0)"
+        required: true
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Update Daminoup88.WattSeal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: Daminoup88.WattSeal
+          # Only the Inno Setup installer; the portable exe is a separate artifact.
+          installers-regex: '^WattSeal-windows\.exe$'
+          release-tag: ${{ inputs.tag || github.event.release.tag_name }}
+          token: ${{ secrets.WINGET_TOKEN }}
