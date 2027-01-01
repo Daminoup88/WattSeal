@@ -33,6 +33,12 @@ pub struct CPUSensor {
 }
 
 impl CPUSensor {
+    /// Returns `true` when the CPU package energy comes from hardware counters (RAPL/MSR)
+    /// rather than the usage-based estimation.
+    pub fn measures_package_energy(&self) -> bool {
+        !matches!(self.sensor, CPUOS::Estimation(_))
+    }
+
     pub fn power_mode_labels(&self) -> (&'static str, &'static str) {
         match &self.sensor {
             #[cfg(target_os = "windows")]
