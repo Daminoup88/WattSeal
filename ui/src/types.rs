@@ -607,7 +607,6 @@ macro_rules! country_registry {
 // Carbon: Our World in Data, “Carbon intensity of electricity,” 2022. https://ourworldindata.org/grapher/carbon-intensity-electricity
 // World avg carbon: Emissions – Electricity 2025 – Analysis - IEA, 2025. https://www.iea.org/reports/electricity-2025/emissions
 // Electricity prices: Global Petrol Prices, "Household electricity prices around the world," GlobalPetrolPrices.com, 2026. https://www.globalpetrolprices.com/electricity_prices/
-// Kazakhstan price: 2023–2026 average of the Global Petrol Prices household series.
 #[rustfmt::skip]
 country_registry!(
     // CountryKey, ISO code, Display label, Carbon intensity (g/kWh), Electricity price (local currency/kWh), Currency
