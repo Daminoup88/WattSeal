@@ -376,6 +376,10 @@ fn run_linux_tray(ui_child: &Arc<Mutex<Option<Child>>>) -> bool {
 
 const DEFAULT_SAMPLING_INTERVAL: Duration = Duration::from_secs(1);
 
+/// Longest gap between samples that still counts as running time.
+/// Well above a slow iteration, such as one that waits 5 s for a busy database.
+const MAX_SAMPLE_GAP: Duration = Duration::from_secs(30);
+
 /// Initializes the collector and configured output connectors.
 fn init_collector_and_connectors(options: &Options) -> Result<(Collector, Connectors), String> {
     let mut collector = Collector::new().map_err(|e| format!("Failed to create Collector: {e}"))?;
@@ -417,6 +421,12 @@ fn init_collector_and_connectors(options: &Options) -> Result<(Collector, Connec
     Ok((collector, connectors))
 }
 
+/// Returns `true` if the system or the process was suspended before or while the sample was taken.
+/// On Windows, `Instant` keeps running during sleep, so such a sample contains idle energy for the whole gap.
+fn spans_suspension(since_last_sample: Duration, sampling_time: Duration) -> bool {
+    since_last_sample.max(sampling_time) > MAX_SAMPLE_GAP
+}
+
 fn run_collector_loop(mut collector: Collector, mut connectors: Connectors) {
     let interval = DEFAULT_SAMPLING_INTERVAL;
     #[cfg(debug_assertions)]
@@ -434,6 +444,7 @@ fn run_collector_loop(mut collector: Collector, mut connectors: Connectors) {
     loop {
         let start = Instant::now();
         let sample = collector.sample();
+        let skip_sample = spans_suspension(sample.duration, start.elapsed());
         #[cfg(debug_assertions)]
         {
             println!("\n--- Iteration {} ---", iteration);
@@ -441,7 +452,11 @@ fn run_collector_loop(mut collector: Collector, mut connectors: Connectors) {
                 println!("{sensor_data}");
             }
         }
-        connectors.handle_sample(&sample);
+        if skip_sample {
+            common::clog!("⚠ Sample skipped: the system or the collector was suspended");
+        } else {
+            connectors.handle_sample(&sample);
+        }
 
         #[cfg(debug_assertions)]
         {
@@ -657,5 +672,32 @@ fn main() {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn regular_and_slow_samples_are_kept() {
+        assert!(!spans_suspension(DEFAULT_SAMPLING_INTERVAL, Duration::from_millis(200)));
+        assert!(!spans_suspension(Duration::from_secs(12), Duration::from_secs(6)));
+    }
+
+    #[test]
+    fn sample_after_suspension_is_skipped() {
+        assert!(spans_suspension(
+            Duration::from_secs(8 * 3600),
+            Duration::from_millis(200)
+        ));
+    }
+
+    #[test]
+    fn sample_interrupted_by_suspension_is_skipped() {
+        assert!(spans_suspension(
+            DEFAULT_SAMPLING_INTERVAL,
+            Duration::from_secs(8 * 3600)
+        ));
     }
 }
