@@ -453,6 +453,10 @@ impl Currency {
         code: "PEN",
         symbol: "S/",
     };
+    pub const KZT: Currency = Currency {
+        code: "KZT",
+        symbol: "₸",
+    };
     pub const EGP: Currency = Currency {
         code: "EGP",
         symbol: "E£",
@@ -511,6 +515,7 @@ impl Currency {
         Currency::CLP,
         Currency::COP,
         Currency::PEN,
+        Currency::KZT,
         Currency::EGP,
         Currency::NGN,
         Currency::PKR,
@@ -625,6 +630,7 @@ country_registry!(
     (Australia, "AU", "Australia", Some(525.18), Some(0.36), Some(Currency::AUD)),
     (Chile, "CL", "Chile", Some(289.49), Some(253.9), Some(Currency::CLP)),
     (Romania, "RO", "Romania", Some(250.75), Some(1.02), Some(Currency::RON)),
+    (Kazakhstan, "KZ", "Kazakhstan", Some(805.0), Some(26.80), Some(Currency::KZT)),
     (Netherlands, "NL", "Netherlands", Some(253.56), Some(0.25), Some(Currency::EUR)),
     (Belgium, "BE", "Belgium", Some(149.82), Some(0.36), Some(Currency::EUR)),
     (Sweden, "SE", "Sweden", Some(35.0), Some(2.3), Some(Currency::SEK)),
@@ -1027,6 +1033,7 @@ mod tests {
             ("es-AR", CountryKey::Argentina, "ARS"),
             ("es_PE", CountryKey::Peru, "PEN"),
             ("es-CL", CountryKey::Chile, "CLP"),
+            ("kk-KZ", CountryKey::Kazakhstan, "KZT"),
         ];
         for (locale, key, currency) in cases {
             let code = CountryPreset::extract_country_code(locale).unwrap();
