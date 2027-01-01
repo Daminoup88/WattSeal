@@ -2995,6 +2995,15 @@ pub fn country_name(language: AppLanguage, country: CountryKey) -> &'static str 
             AppLanguage::Chinese => "智利",
             AppLanguage::Russian => "Чили",
         },
+        CountryKey::Kazakhstan => match language {
+            AppLanguage::English => "Kazakhstan",
+            AppLanguage::German => "Kasachstan",
+            AppLanguage::French => "Kazakhstan",
+            AppLanguage::Romanian => "Kazahstan",
+            AppLanguage::Chinese => "哈萨克斯坦",
+            AppLanguage::PortugueseBrazil | AppLanguage::Spanish => "Kazajistán",
+            AppLanguage::Russian => "Казахстан",
+        },
         CountryKey::World => match language {
             AppLanguage::English => "World average",
             AppLanguage::German => "Weltdurchschnitt",
