@@ -1,6 +1,6 @@
 use std::{
     cell::RefCell,
-    collections::{HashMap, VecDeque},
+    collections::{BTreeMap, HashMap, VecDeque},
     rc::Rc,
 };
 
@@ -26,7 +26,7 @@ use plotters_iced2::{Chart, ChartWidget, DrawingArea, Renderer, plotters_backend
 use crate::{
     message::Message,
     themes::AppTheme,
-    translations::{format_energy, format_number, tooltip_time, tooltip_value},
+    translations::{format_energy, format_number, info_modal_top_process, tooltip_time, tooltip_value},
     types::AppLanguage,
 };
 
@@ -256,6 +256,9 @@ pub struct SensorChart {
     dynamic_range: bool,
     style: ChartStyle,
     language: AppLanguage,
+    /// Top process name keyed by window start (epoch ms). Empty unless set by the owner.
+    top_processes: BTreeMap<i64, String>,
+    top_process_window_ms: i64,
 }
 
 #[derive(Default, Clone, Copy, Debug)]
@@ -349,7 +352,28 @@ impl SensorChart {
             x_unit: "",
             y_unit: "",
             language,
+            top_processes: BTreeMap::new(),
+            top_process_window_ms: 0,
         }
+    }
+
+    /// Replaces the per-window top process names shown in the tooltip.
+    /// `entries` holds `(window_start_ms, app_name)` and `window_ms` is the bucket size.
+    pub fn set_top_processes(&mut self, entries: Vec<(i64, String)>, window_ms: i64) {
+        self.top_processes = entries.into_iter().collect();
+        self.top_process_window_ms = window_ms;
+        self.clear_cache();
+    }
+
+    fn top_process_description(&self, time: DateTime<Local>) -> Option<String> {
+        if self.top_process_window_ms <= 0 || self.top_processes.is_empty() {
+            return None;
+        }
+        let ms = time.timestamp_millis();
+        let bucket_start = ms - ms.rem_euclid(self.top_process_window_ms);
+        self.top_processes
+            .get(&bucket_start)
+            .map(|name| format!("{}: {}", info_modal_top_process(self.language), name))
     }
 
     pub fn add_series(&mut self, key: &str, display_label: &str, line_type: LineType, color_idx: Option<usize>) {
@@ -755,7 +779,7 @@ impl SensorChart {
                               px: f32,
                               py: f32,
                               color_index: Option<usize>| {
-            let content = TooltipContent::new(
+            let mut content = TooltipContent::new(
                 label.to_string(),
                 value,
                 self.y_unit.to_string(),
@@ -764,6 +788,9 @@ impl SensorChart {
                 color_index,
                 self.x_range.num_seconds(),
             );
+            if let Some(description) = self.top_process_description(time) {
+                content = content.with_description(description);
+            }
             TooltipData::new(content, px, py, chart_bounds.width, chart_bounds.height)
         };
 

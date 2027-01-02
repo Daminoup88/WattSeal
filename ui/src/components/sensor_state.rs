@@ -691,6 +691,16 @@ impl SensorState {
         }
     }
 
+    /// Sets the per-window top process names on the total power chart. Component charts ignore it.
+    pub fn set_total_top_processes(&mut self, entries: Vec<(i64, String)>, window_seconds: i64) {
+        if let SensorCategory::Total(state) = &mut self.sensor_category {
+            state
+                .power_graph
+                .chart
+                .set_top_processes(entries, window_seconds * 1000);
+        }
+    }
+
     /// Invalidates the draw cache to trigger a chart redraw.
     pub fn refresh_chart(&mut self) {
         match &mut self.sensor_category {
